@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Pastitec | Acceso de Aplicaciones</title>
+
+    <meta name="description"
+        content="Portal empresarial corporativo para el acceso centralizado a aplicaciones internas con diseño moderno y profesional.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=2.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="splash-active">
+    <!-- Pantalla de Bienvenida Inicial (Splash Screen) -->
+    <div id="splashScreen" class="splash-overlay">
+        <canvas id="splashParticles"></canvas>
+        <div class="splash-content">
+            <div class="splash-logo">
+                <img src="assets/icon_pastitec.png" alt="Pastitec Logo">
+            </div>
+            <div class="splash-title">
+                <h1>Portal<span>Pastitec</span></h1>
+                <p>Ecosistema Digital</p>
+            </div>
+            <button id="btnStart" class="btn-start">
+                Empezar <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="header">
+            <div class="logo-area">
+                <div class="logo-icon" id="mainLogo">
+                    <img src="assets/icon_pastitec.png" alt="Pastitec Logo" class="brand-icon">
+                </div>
+                <div class="logo-text">
+                    <h1>Portal<span>Pastitec</span></h1>
+                    <p>Ecosistema Digital</p>
+                </div>
+            </div>
+
+
+            <nav class="primary-nav">
+                <button class="nav-btn" data-view="apps"><i class="fas fa-th-large"></i> Aplicaciones</button>
+                <button id="navAvisos" class="nav-btn active" data-view="noticias"><i class="fas fa-newspaper"></i>
+                    Avisos</button>
+
+                <button class="nav-btn" data-view="desarrollo"><i class="fas fa-flask"></i> Desarrollo</button>
+            </nav>
+
+
+            <div class="actions-area">
+
+                <button id="btnCreateNews" class="admin-btn" style="display: none;">
+                    <i class="fas fa-plus-circle"></i> Crear Aviso
+                </button>
+
+
+                <div class="user-profile" id="userProfileBtn">
+                    <div class="user-info">
+                        <span class="user-name">Usuario Corporativo</span>
+                    </div>
+                    <div class="user-avatar">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="http://172.16.2.117:8084/Herramental/Consulta_catologo?opc=1&idF=0&txt_bus="
+                            class="dropdown-item">
+                            <i class="fas fa-search"></i> Catálogo de Defectos
+                        </a>
+                        <a href="http://172.16.5.99:8084/AppSupport/" class="dropdown-item">
+                            <i class="fas fa-headset"></i> Ambiente de Soporte
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <section class="welcome-section">
+                <div class="welcome-header">
+                    <h2>Bienvenido de nuevo, <span class="highlight">Colaborador</span></h2>
+                    <div class="section-search">
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchApps" placeholder="Buscar en esta sección...">
+                        </div>
+                    </div>
+                </div>
+                <p>Ecosistema centralizado de herramientas digitales.</p>
+            </section>
+
+
+            <nav class="categories-nav" id="appsCategories" style="display: none;">
+                <button class="category-btn active" data-category="all">Todas</button>
+                <button class="category-btn" data-category="produccion">Producción</button>
+                <button class="category-btn" data-category="calidad">Calidad</button>
+                <button class="category-btn" data-category="mantenimiento">Mantenimiento</button>
+                <button class="category-btn" data-category="bitacora">Bitácora</button>
+                <button class="category-btn" data-category="documental">Documental</button>
+                <button class="category-btn" data-category="soporte">Soporte</button>
+                <button class="category-btn" data-category="correo">Correo</button>
+                <button class="category-btn" data-category="otros">Otros</button>
+            </nav>
+
+
+            <div id="welcomeBanner" class="welcome-banner">
+                <div class="banner-icon"><i class="fas fa-info-circle"></i></div>
+                <div class="banner-text">
+                    <h3>Bienvenido al Portal Pastitec</h3>
+                    <p>Este portal centraliza todas las aplicaciones internas de la organización para facilitar su
+                        acceso. Aquí podrá gestionar los diferentes sistemas corporativos y mantenerse informado sobre
+                        las últimas novedades, actualizaciones importantes y avisos técnicos mediante nuestra sección de
+                        <b>avisos</b>.
+                    </p>
+                </div>
+            </div>
+
+
+            <div class="apps-grid" id="appsGrid">
+
+
+                <!-- Mantenimiento -->
+
+                <div class="app-card" data-category="mantenimiento" data-title="ACTIVOS">
+                    <div class="card-icon"><img src="assets/Logos/Activos.png" alt="ACTIVOS Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>ACTIVOS</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/Activos/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+
+                <div class="app-card" data-category="mantenimiento" data-title="HERRAMENTAL">
+                    <div class="card-icon"><img src="assets/Logos/Herramental_proceso.png" alt="HERRAMENTAL Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>HERRAMENTAL</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.117:8084/Herramental/index.jsp"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="mantenimiento" data-title="LOCATIVOS">
+                    <div class="card-icon"><img src="assets/Logos/Locativos.png" alt="LOCATIVOS Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>LOCATIVOS</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/Locativos/index.jsp"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="mantenimiento" data-title="PMP">
+                    <div class="card-icon"><img src="assets/Logos/PMP.png" alt="PMP Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>PMP</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/PMP/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="mantenimiento" data-title="PMP MTF">
+                    <div class="card-icon"><img src="assets/Logos/PMP_MF.png" alt="PMP MTF Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>PMP MTF</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/PMP_MF/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="mantenimiento" data-title="METROLOGIA">
+                    <div class="card-icon"><img src="assets/Logos/Metrologia.png" alt="METROLOGIA Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>METROLOGIA</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.117:8084/PVM/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="mantenimiento" data-title="SOLICITUDES PROYECTOS">
+                    <div class="card-icon"><img src="assets/Logos/Solicitudes_proyectos.png" alt="SOLICITUDES PROYECTOS Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>SOLICITUDES PROYECTOS</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.117:8084/SolicitudesProyectos/"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+                <!-- Bitacora -->
+                <div class="app-card" data-category="bitacora" data-title="BITACORA">
+                    <div class="card-icon"><img src="assets/Logos/Bitacora_general.png" alt="BITACORA Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>BITACORA</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/Bitacora/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="bitacora" data-title="BITACORA CALIDAD">
+                    <div class="card-icon"><img src="assets/Logos/Bitacora_calidad.png" alt="BITACORA CALIDAD Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>BITACORA CALIDAD</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/Bitacora_calidad/" class="app-link">Abrir
+                            <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+
+
+                <!-- Calidad -->
+                <div class="app-card" data-category="calidad" data-title="MICROBIOLOGICOS">
+                    <div class="card-icon"><img src="assets/Logos/Controles_microbiologicos.png" alt="MICROBIOLOGICOS Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>MICROBIOLOGICOS</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/Controles_microbiologicos/"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="calidad" data-title="GENERACION LOTES">
+                    <div class="card-icon"><img src="assets/Logos/Generacion_lotes.png" alt="GENERACION LOTES Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>GENERACION LOTES</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.5.99:8084/Generacion_Lotes/index.jsp"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+                <!-- Documental -->
+                <div class="app-card" data-category="documental" data-title="COPEC">
+                    <div class="card-icon"><img src="assets/Logos/Copec.png" alt="COPEC Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>COPEC</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.1.138:8084/Copec/Login.jsp" class="app-link">Abrir
+                            <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="documental" data-title="CVP">
+                    <div class="card-icon"><img src="assets/Logos/CVP.png" alt="CVP Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>CVP</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/CVP/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="documental" data-title="DARUMA">
+                    <div class="card-icon"><img src="assets/Logos/Daruma_produccion_Final3.fw.png" alt="DARUMA Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>DARUMA</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.99/app.php/staff/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="documental" data-title="DYD">
+                    <div class="card-icon"><img src="assets/Logos/Diseno_desarrollo.png" alt="DYD Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>DYD</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/Diseno_desarrollo/index.jsp"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="documental" data-title="REUNIONES">
+                    <div class="card-icon"><img src="assets/Logos/Reunion.png" alt="REUNIONES Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>REUNIONES</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/Reunion/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+                <!-- Producción -->
+                <div class="app-card" data-category="produccion" data-title="FORMULAS">
+                    <div class="card-icon"><img src="assets/Logos/Control_formulas.png" alt="FORMULAS Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>FORMULAS</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.5.99:8084/ControlFormulas/" class="app-link">Abrir
+                            <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="produccion" data-title="GRAFADO">
+                    <div class="card-icon"><img src="assets/Logos/Control_grafado.png" alt="GRAFADO Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>GRAFADO</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.5.99:8084/ControlGrafado/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="produccion" data-title="CONTOROL PRUEBAS">
+                    <div class="card-icon"><img src="assets/Logos/Control_pruebas.png" alt="CONTOROL PRUEBAS Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>CONTROL PRUEBAS</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.5.99:8084/Control_pruebas" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="produccion" data-title="INSPECCION MANGA">
+                    <div class="card-icon"><img src="assets/Logos/Inspeccion_manga.png" alt="INSPECCION MANGA Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>INSPECCION MANGA</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.5.99:8084/Inspeccion_manga/" class="app-link">Abrir
+                            <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="produccion" data-title="TAGS">
+                    <div class="card-icon"><img src="assets/Logos/Plastitec_tags.png" alt="TAGS Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>TAGS</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.119/TagsApp4/auth/signin" class="app-link">Abrir
+                            <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="produccion" data-title="REGISTROS LAB">
+                    <div class="card-icon"><img src="assets/Logos/Registros_lab.png" alt="REGISTROS LAB Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>REGISTROS LAB</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.1.138:8084/Registros_lab/index.jsp"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="produccion" data-title="REGSITRO PESAJE">
+                    <div class="card-icon"><img src="assets/Logos/RegistroPesaje.png" alt="REGSITRO PESAJE Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>REGISTRO PESAJE</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.117:8084/Registro_pesaje/" class="app-link">Abrir
+                            <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="produccion" data-title="SISTEMA DE TUBO">
+                    <div class="card-icon"><img src="assets/Logos/Sistema_tubo.png" alt="SISTEMA DE TUBO Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>SISTEMA DE TUBO</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.117:8084/Sistema_Tubo/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+                <!-- Soporte -->
+                <div class="app-card" data-category="soporte" data-title="CAIT">
+                    <div class="card-icon"><i class="fas fa-question" title="Logo no disponible"></i></div>
+                    <div class="card-content">
+                        <h3>CAIT</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://cait.plastitec-sa.com" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="soporte" data-title="SGSI">
+                    <div class="card-icon"><img src="assets/Logos/SGSI.png" alt="SGSI Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>SGSI</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://sgsi.plastitec-sa.com/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="soporte" data-title="SIRH">
+                    <div class="card-icon"><img src="assets/Logos/SIRH.png" alt="SIRH Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>SIRH</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/SIRH/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+                <!-- Otros -->
+                <div class="app-card" data-category="otros" data-title="FACTURA 1">
+                    <div class="card-icon"><img src="assets/Logos/Factura1.png" alt="FACTURA 1 Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>FACTURA 1</h3>
+                    </div>
+                    <div class="card-footer"><a href="https://app.factura1.com.co/emisionColapiV2/login.jsp"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="otros" data-title="FACTURA NE">
+                    <div class="card-icon"><img src="assets/Logos/Factura1_NE.png" alt="FACTURA NE Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>FACTURA 1E</h3>
+                    </div>
+                    <div class="card-footer"><a href="https://app.factura1.com.co/EmisionNomina/login.jsp"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="otros" data-title="INFOTRACK">
+                    <div class="card-icon"><img src="assets/Logos/Infotrack.png" alt="INFOTRACK Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>INFOTRACK</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.115:8081/Login.aspx" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="otros" data-title="SAGRILAFT">
+                    <div class="card-icon"><img src="assets/Logos/WP_Sag.png" alt="SAGRILAFT Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>SAGRILAFT</h3>
+                    </div>
+                    <div class="card-footer"><a href="https://sagrilaft.plastitec-sa.com/SAGRILAFT/"
+                            class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+
+                <!-- Desarrollo en proceso -->
+                <div class="app-card" data-category="desarrollo" data-title="COA">
+                    <span class="dev-badge">Beta</span>
+                    <div class="card-icon"><i class="fas fa-question" title="Logo no disponible"></i></div>
+                    <div class="card-content">
+                        <h3>COA</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.117:8084/COA/index.jsp" class="app-link">Probar
+                            Beta <i class="fas fa-chevron-right"></i></a></div>
+                </div>
+                <div class="app-card" data-category="desarrollo" data-title="SST">
+                    <span class="dev-badge">Beta</span>
+                    <div class="card-icon"><i class="fas fa-file"></i></div>
+                    <div class="card-content">
+                        <h3>SST</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.1.156/accounts/login/" class="app-link">Probar Beta
+                            <i class="fas fa-chevron-right"></i></a></div>
+                </div>
+
+                <!-- Noticias -->
+                <div class="app-card news-card" data-category="noticias"
+                    data-title="Mantenimiento Programado Servidores">
+                    <span class="news-date">06 Abr 2024</span>
+                    <div class="card-icon news-icon-maint"><i class="fas fa-tools"></i></div>
+                    <div class="card-content">
+                        <h3>Mantenimiento Programado</h3>
+                        <p class="news-desc">Este sábado se realizará un mantenimiento preventivo en el core del sistema
+                            ERP de 10:00 PM a 02:00 AM.</p>
+                    </div>
+                    <div class="card-footer"><a href="#" class="app-link">Leer más <i
+                                class="fas fa-chevron-right"></i></a></div>
+                </div>
+                <div class="app-card news-card" data-category="noticias" data-title="Nueva Funcionalidad en Daruma">
+                    <span class="news-date">08 Abr 2024</span>
+                    <div class="card-icon news-icon-launch"><i class="fas fa-rocket"></i></div>
+                    <div class="card-content">
+                        <h3>Nueva Función Daruma</h3>
+                        <p class="news-desc">Ya está habilitada la firma digital para los documentos de gestión humana
+                            dentro del módulo Daruma.</p>
+                    </div>
+                    <div class="card-footer"><a href="#" class="app-link">Leer más <i
+                                class="fas fa-chevron-right"></i></a></div>
+                </div>
+                <div class="app-card news-card" data-category="noticias" data-title="Seguridad: Cambio de Contraseñas">
+                    <span class="news-date">10 Abr 2024</span>
+                    <div class="card-icon news-icon-alert"><i class="fas fa-shield-virus"></i></div>
+                    <div class="card-content">
+                        <h3>Protocolo Seguridad</h3>
+                        <p class="news-desc">Recordamos a todos los colaboradores que por políticas de SGSI deben
+                            renovar su contraseña de correo mensualmente.</p>
+                    </div>
+                    <div class="card-footer"><a href="#" class="app-link">Leer más <i
+                                class="fas fa-chevron-right"></i></a></div>
+                </div>
+
+                <!-- Correo -->
+                <div class="app-card" data-category="correo" data-title="ZHO MAIL">
+                    <div class="card-icon"><img src="assets/Logos/Zho2.png" alt="ZHO MAIL Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>ZHO MAIL</h3>
+                    </div>
+                    <div class="card-footer"><a href="#" class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="correo" data-title="ZHOO CLIQ">
+                    <div class="card-icon"><img src="assets/Logos/ZhoCliq.png" alt="ZHOO CLIQ Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>ZHOO CLIQ</h3>
+                    </div>
+                    <div class="card-footer"><a href="#" class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <div class="app-card" data-category="correo" data-title="MAIL 365">
+                    <div class="card-icon"><img src="assets/Logos/365.png" alt="MAIL 365 Logo" class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>MAIL 365</h3>
+                    </div>
+                    <div class="card-footer"><a href="#" class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+
+        <footer class="footer">
+            <p>&copy; 2026 Portal de Aplicaciones Corporativas . <b>TI</b> . Todos los derechos reservados. <span
+                    id="footerTrigger" style="cursor: pointer;">PLASTITEC S.A.S</span></p>
+
+            <div class="footer-links">
+                <a href="#">Privacidad</a>
+                <a href="#">Ayuda</a>
+                <a href="#">Contacto</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- News Detail Modal -->
+    <div id="newsModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <span class="modal-date" id="modalDate"></span>
+                <h2 id="modalTitle"></h2>
+            </div>
+            <div class="modal-body">
+                <div id="modalMediaContainer" class="modal-media-container"></div>
+                <p id="modalBodyText"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-close-modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create News Modal -->
+    <div id="createNewsModal" class="modal-overlay">
+        <div class="modal-content admin-modal">
+            <button class="modal-close"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <h2 id="adminModalTitle">Publicar Nuevo Aviso</h2>
+                <p>Completa los campos para informar a la organización.</p>
+            </div>
+            <form id="formNews">
+                <input type="hidden" id="newsId">
+                <div class="form-group">
+                    <label for="newsTitle">Título del Aviso</label>
+
+                    <input type="text" id="newsTitle" placeholder="Ej: Nueva versión de Daruma" required>
+                </div>
+                <div class="form-group">
+                    <label for="newsContent">Contenido Detallado</label>
+                    <textarea id="newsContent" rows="4" placeholder="Toda la información completa..."
+                        required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="newsDate">Fecha de Publicación</label>
+                        <input type="date" id="newsDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newsIcon">Icono (Clase FontAwesome)</label>
+                        <select id="newsIcon">
+                            <option value="fas fa-bullhorn">Aviso (Bullhorn)</option>
+                            <option value="fas fa-rocket">Lanzamiento (Rocket)</option>
+                            <option value="fas fa-tools">Mantenimiento (Tools)</option>
+                            <option value="fas fa-shield-virus">Seguridad (Shield)</option>
+                            <option value="fas fa-info-circle" selected>Información (Info)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="newsMedia">Multimedia (Opcional - Imagen o Video MP4)</label>
+                    <input type="file" id="newsMedia" accept="image/png, image/jpeg, video/mp4"
+                        class="form-control-file">
+                    <small style="color: var(--text-muted); font-size: 0.75rem;">Formatos: JPG, PNG, MP4</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel-modal">Cancelar</button>
+                    <button type="submit" class="btn-submit-news">Publicar Ahora</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Secret Code Modal -->
+    <div id="secretCodeModal" class="modal-overlay">
+        <div class="modal-content admin-modal" style="max-width: 350px !important;">
+            <button class="modal-close"><i class="fas fa-times"></i></button>
+            <div class="modal-header" style="text-align: center;">
+                <h2>Digitar código</h2>
+            </div>
+            <div class="form-group" style="margin-top: 15px;">
+                <input type="password" id="secretCodeInput" placeholder="####"
+                    style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
+                <p id="secretErrorMessage"
+                    style="color: #e74c3c; font-size: 0.8rem; text-align: center; display: none; margin-top: 10px;">
+                    Código incorrecto</p>
+            </div>
+            <div class="modal-footer" style="justify-content: center; border: none; margin-top: 20px;">
+                <button id="btnValidateCode" class="btn-submit-news" style="width: 100%;">Validar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+
+</body>
+
+</html>
