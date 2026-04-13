@@ -55,6 +55,27 @@ body {
     line-height: 1.6;
 }
 
+/* Custom Global Scrollbar */
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+    background-color: transparent;
+}
+
+::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color);
+    border-radius: 10px;
+    border: 3px solid var(--bg-light); /* Adds a small gap around thumb to blend smoothly */
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--secondary-color-1);
+}
+
 /* Background Blobs Background */
 .bg-blobs {
     position: fixed;
