@@ -174,50 +174,33 @@ document.addEventListener('DOMContentLoaded', () => {
     // Removed Favorites Management
 
     const filterGrid = () => {
-        // Querying dynamically to include newly added news cards
+        // Optimize: Use cached appCards if possible, or query only once
         const allCards = document.querySelectorAll('.app-card');
         
+        // Use a document fragment or hidden state to minimize reflows
         allCards.forEach(card => {
-            try {
-                const titleAttr = card.getAttribute('data-title');
-                const title = titleAttr ? titleAttr.toLowerCase() : '';
-                const category = card.getAttribute('data-category') || '';
+            const title = (card.getAttribute('data-title') || '').toLowerCase();
+            const category = card.getAttribute('data-category') || '';
 
-                // 1. Filter by Primary View
-                let matchesView = false;
-                if (currentView === 'apps') {
-                    // In apps view, we exclude desarrollo categories
-                    matchesView = category !== 'desarrollo';
-                } else {
-                    // In desarrollo views, we show only their specific category
-                    matchesView = category === currentView;
-                }
+            // 1. Filter by Primary View
+            let matchesView = (currentView === 'apps') ? (category !== 'desarrollo') : (category === currentView);
 
-                // 2. Filter by Search
-                const matchesSearch = title.includes(currentSearchTerm);
+            // 2. Filter by Search
+            const matchesSearch = title.includes(currentSearchTerm);
 
-                // 3. Filter by Sub-Category (only applicable in Apps view)
-                let matchesCategory = true;
-                if (currentView === 'apps') {
-                    matchesCategory = (currentCategory === 'all' || category === currentCategory);
-                }
+            // 3. Filter by Sub-Category
+            let matchesCategory = (currentView !== 'apps' || currentCategory === 'all' || category === currentCategory);
 
-                if (matchesView && matchesSearch && matchesCategory) {
-                    card.style.display = 'flex';
-                    card.classList.remove('hidden-element');
-                    // Intersection observer handles the animation now
-                    // observer.observe(card);
-                } else {
-                    card.style.display = 'none';
-                    card.classList.add('hidden-element');
-                }
-            } catch (err) {
-                console.error("Error process card: ", err);
-                card.style.display = 'none'; // Fallback
+            if (matchesView && matchesSearch && matchesCategory) {
+                card.style.display = 'flex';
+                card.classList.remove('hidden-element');
+            } else {
+                card.style.display = 'none';
+                card.classList.add('hidden-element');
             }
         });
         
-        // Re-run observer after filtering
+        // Trigger reveal check immediately after filtering
         if (typeof initRevealAnimation === 'function') initRevealAnimation();
     };
 
@@ -284,65 +267,69 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Integrated Search
+    // Search with Debounce for performance
+    let searchTimeout;
     if (searchInput) {
         searchInput.addEventListener('input', (e) => {
-            currentSearchTerm = e.target.value.toLowerCase().trim();
-            filterGrid();
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentSearchTerm = e.target.value.toLowerCase();
+                filterGrid();
+            }, 100); // 100ms debounce
         });
     }
 
-    // 3. Ambient Animations (Optimized)
+    // 3. Ambient Animations (Optimized with LERP)
     const initAmbientParallax = () => {
         const bgBlobs = document.querySelectorAll('.blob');
+        if (!bgBlobs.length) return;
+
         let mouseX = 0, mouseY = 0;
         let currentX = 0, currentY = 0;
 
         document.addEventListener('mousemove', (e) => {
             mouseX = (e.clientX / window.innerWidth - 0.5) * 40;
             mouseY = (e.clientY / window.innerHeight - 0.5) * 40;
-        });
+        }, { passive: true });
 
         const animate = () => {
-            // Smooth interpolation (lerp)
-            currentX += (mouseX - currentX) * 0.05;
-            currentY += (mouseY - currentY) * 0.05;
+            // Smooth interpolation
+            currentX += (mouseX - currentX) * 0.08;
+            currentY += (mouseY - currentY) * 0.08;
 
-            bgBlobs.forEach((blob, index) => {
-                const depth = (index + 1) * 0.6;
-                blob.style.transform = `translate(${currentX * depth}px, ${currentY * depth}px)`;
-            });
+            // Only update if movement is significant to reduce paint overhead
+            if (Math.abs(mouseX - currentX) > 0.01 || Math.abs(mouseY - currentY) > 0.01) {
+                bgBlobs.forEach((blob, index) => {
+                    const depth = (index + 1) * 0.5;
+                    blob.style.transform = `translate3d(${currentX * depth}px, ${currentY * depth}px, 0)`;
+                });
+            }
 
             requestAnimationFrame(animate);
         };
         
-        animate();
+        requestAnimationFrame(animate);
     };
     
     initAmbientParallax();
 
-    // 3.1 Reveal Animation on Scroll
+    // 3.1 Reveal Animation on Scroll (Optimized)
     const initRevealAnimation = () => {
-        const revealElements = document.querySelectorAll('.app-card, .welcome-section, .compact-news-card');
+        const revealElements = document.querySelectorAll('.app-card:not(.hidden-element), .welcome-section, .compact-news-card');
         
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('reveal-active');
-                    // Once revealed, we can stop observing it
-                    // observer.unobserve(entry.target); 
+                    // Use requestAnimationFrame for smoother class addition
+                    requestAnimationFrame(() => {
+                        entry.target.classList.add('reveal-active');
+                    });
                 }
             });
-        }, observerOptions);
+        }, { threshold: 0.05, rootMargin: '0px 0px 50px 0px' });
 
         revealElements.forEach(el => {
-            if (!el.classList.contains('reveal-element')) {
-                el.classList.add('reveal-element');
-            }
+            if (!el.classList.contains('reveal-element')) el.classList.add('reveal-element');
             observer.observe(el);
         });
     };
