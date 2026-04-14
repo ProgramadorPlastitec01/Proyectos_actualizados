@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const categoryBtns = document.querySelectorAll('.category-btn');
     const appCards = document.querySelectorAll('.app-card');
 
-    let currentView = 'noticias';
+    let currentView = 'apps';
 
     let currentCategory = 'all';
     let currentSearchTerm = '';
@@ -186,10 +186,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 // 1. Filter by Primary View
                 let matchesView = false;
                 if (currentView === 'apps') {
-                    // In apps view, we exclude noticias and desarrollo categories
-                    matchesView = category !== 'noticias' && category !== 'desarrollo';
+                    // In apps view, we exclude desarrollo categories
+                    matchesView = category !== 'desarrollo';
                 } else {
-                    // In noticias/desarrollo views, we show only their specific category
+                    // In desarrollo views, we show only their specific category
                     matchesView = category === currentView;
                 }
 
@@ -222,12 +222,9 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         const activeNavBtnInit = document.querySelector('.nav-btn.active');
         if (activeNavBtnInit) {
-            currentView = activeNavBtnInit.getAttribute('data-view') || 'noticias';
+            currentView = activeNavBtnInit.getAttribute('data-view') || 'apps';
             if (categoryNav) categoryNav.style.display = currentView === 'apps' ? 'flex' : 'none';
             if (currentView === 'desarrollo') document.body.classList.add('lab-mode-active');
-            
-            const welcomeBanner = document.getElementById('welcomeBanner');
-            if (welcomeBanner) welcomeBanner.style.display = currentView === 'noticias' ? 'flex' : 'none';
         }
         filterGrid();
     } catch (e) {
@@ -267,11 +264,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.classList.remove('lab-mode-active');
             }
 
-            // Handle Welcome Banner Visibility
-            const welcomeBanner = document.getElementById('welcomeBanner');
-            if (welcomeBanner) {
-                welcomeBanner.style.display = currentView === 'noticias' ? 'flex' : 'none';
-            }
 
             filterGrid();
         });
@@ -382,57 +374,36 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target === newsModal) closeModal();
     });
 
-    // 5. News Management & Authorization Logic
-    let isAuthorized = false; // Simulated permission state
-    const btnCreateNews = document.getElementById('btnCreateNews');
+    // 5. Admin & News Creation Logic
+    let isAuthorized = false;
+    const btnCreateNewsSidebar = document.getElementById('btnCreateNewsSidebar');
     const createNewsModal = document.getElementById('createNewsModal');
-    const formNews = document.getElementById('formNews');
-    const cancelModalBtn = document.querySelector('.btn-cancel-modal');
-    const footerTrigger = document.getElementById('footerTrigger');
-
-    const toggleAdminMode = () => {
-        isAuthorized = !isAuthorized;
-        btnCreateNews.style.display = isAuthorized ? 'flex' : 'none';
-        
-        // Show/Hide admin actions on cards
-        const adminActionContainers = document.querySelectorAll('.admin-actions');
-        adminActionContainers.forEach(container => {
-            container.style.display = isAuthorized ? 'flex' : 'none';
-        });
-
-        console.log(`Modo Administrador: ${isAuthorized ? 'ACTIVADO' : 'DESACTIVADO'}`);
-        
-        // Visual feedback on footer
-        if (isAuthorized) {
-            footerTrigger.style.color = 'var(--secondary-color-1)';
-            footerTrigger.style.fontWeight = 'bold';
-        } else {
-            footerTrigger.style.color = '';
-            footerTrigger.style.fontWeight = '';
-        }
-    };
-
-    // --- Secret Access Logic ---
     const secretCodeModal = document.getElementById('secretCodeModal');
     const secretCodeInput = document.getElementById('secretCodeInput');
     const btnValidateCode = document.getElementById('btnValidateCode');
     const secretErrorMessage = document.getElementById('secretErrorMessage');
-    const navAvisos = document.getElementById('navAvisos');
-    const CORRECT_CODE = "2217";
+    const formNews = document.getElementById('formNews');
+    const newsMediaMulti = document.getElementById('newsMediaMulti');
+    const mediaPreviewContainer = document.getElementById('mediaPreviewContainer');
+    const newsLinkInput = document.getElementById('newsLinkInput');
+    const btnAddLink = document.getElementById('btnAddLink');
+    const linksPreviewContainer = document.getElementById('linksPreviewContainer');
+    const btnCancelCreateNews = document.getElementById('btnCancelCreateNews');
 
+    const CORRECT_CODE = "2217";
+    let attachedMedia = []; // Array of {data, type}
+    let attachedLinks = []; // Array of strings
+
+    // --- Access Logic ---
     const openSecretModal = () => {
         if (!isAuthorized) {
             secretCodeModal.classList.add('active');
             secretCodeInput.value = '';
             secretErrorMessage.style.display = 'none';
             setTimeout(() => secretCodeInput.focus(), 100);
-        } else {
-            // If already authorized, we can toggle off or just stay on
-            toggleAdminMode(); 
         }
     };
 
-    // Shortcut 1: CTRL + L
     document.addEventListener('keydown', (e) => {
         if (e.key.toLowerCase() === 'l' && e.ctrlKey) {
             e.preventDefault();
@@ -440,28 +411,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Shortcut 2: 5 Clicks on Avisos Button
-    let clickCount = 0;
-    let clickTimer;
-    if (navAvisos) {
-        navAvisos.addEventListener('click', () => {
-            clickCount++;
-            clearTimeout(clickTimer);
-            
-            if (clickCount === 5) {
-                openSecretModal();
-                clickCount = 0;
-            } else {
-                clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
-            }
-        });
-    }
-
-    // Validation Logic
     btnValidateCode.addEventListener('click', () => {
         if (secretCodeInput.value === CORRECT_CODE) {
+            isAuthorized = true;
             secretCodeModal.classList.remove('active');
-            toggleAdminMode();
+            btnCreateNewsSidebar.style.display = 'flex';
+            
+            // Show admin buttons on existing cards
+            document.querySelectorAll('.admin-actions-compact').forEach(el => el.style.display = 'flex');
+            
+            console.log("Admin Access Granted");
         } else {
             secretErrorMessage.style.display = 'block';
             secretCodeInput.value = '';
@@ -469,156 +428,242 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Close modal logic for secret modal
-    secretCodeModal.querySelector('.modal-close').addEventListener('click', () => {
-        secretCodeModal.classList.remove('active');
-    });
-
     secretCodeInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') btnValidateCode.click();
     });
 
-    // Opening News Maker
-    btnCreateNews.addEventListener('click', () => {
-        document.getElementById('adminModalTitle').innerText = 'Publicar Nuevo Aviso';
-        document.getElementById('newsId').value = '';
+    secretCodeModal.querySelector('.modal-close').addEventListener('click', () => {
+        secretCodeModal.classList.remove('active');
+    });
+
+    // --- Form Logic ---
+    btnCreateNewsSidebar.addEventListener('click', () => {
         formNews.reset();
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('newsDate').value = today;
+        attachedMedia = [];
+        attachedLinks = [];
+        mediaPreviewContainer.innerHTML = '';
+        linksPreviewContainer.innerHTML = '';
+        document.getElementById('newsId').value = '';
+        document.getElementById('newsDate').value = new Date().toISOString().split('T')[0];
         createNewsModal.classList.add('active');
     });
 
-    const closeCreateModal = () => {
+    btnCancelCreateNews.addEventListener('click', () => {
         createNewsModal.classList.remove('active');
-        formNews.reset();
+    });
+
+    createNewsModal.querySelector('.modal-close').addEventListener('click', () => {
+        createNewsModal.classList.remove('active');
+    });
+
+    // Media Handling
+    newsMediaMulti.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB Limit per file
+
+        files.forEach(file => {
+            if (file.size > MAX_FILE_SIZE) {
+                alert(`El archivo "${file.name}" es demasiado grande (Máx. 2MB). Redúcelo o usa un formato más comprimido para poder guardarlo.`);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const item = { data: event.target.result, type: file.type };
+                attachedMedia.push(item);
+                renderMediaPreview(item);
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        // Reset input to allow re-selecting same file if needed
+        e.target.value = '';
+    });
+
+    const renderMediaPreview = (item) => {
+        const div = document.createElement('div');
+        div.style.cssText = 'position:relative; width:60px; height:60px; border-radius:8px; overflow:hidden; border:1px solid #ddd;';
+        
+        let el;
+        if (item.type.startsWith('image')) {
+            el = document.createElement('img');
+            el.src = item.data;
+        } else {
+            el = document.createElement('div');
+            el.innerHTML = '<i class="fas fa-video"></i>';
+            el.style.cssText = 'display:flex; align-items:center; justify-content:center; width:100%; height:100%; background:#eee;';
+        }
+        el.style.width = '100%';
+        el.style.height = '100%';
+        el.style.objectFit = 'cover';
+        
+        const remove = document.createElement('button');
+        remove.innerHTML = '×';
+        remove.style.cssText = 'position:absolute; top:0; right:0; background:rgba(255,0,0,0.7); color:white; border:none; cursor:pointer; width:18px; height:18px; font-size:12px; display:flex; align-items:center; justify-content:center;';
+        remove.onclick = (e) => {
+            e.preventDefault();
+            attachedMedia = attachedMedia.filter(m => m !== item);
+            div.remove();
+        };
+
+        div.appendChild(el);
+        div.appendChild(remove);
+        mediaPreviewContainer.appendChild(div);
     };
 
-    cancelModalBtn.addEventListener('click', closeCreateModal);
+    // Link Handling
+    btnAddLink.addEventListener('click', () => {
+        const url = newsLinkInput.value.trim();
+        if (url && !attachedLinks.includes(url)) {
+            attachedLinks.push(url);
+            renderLinkPreview(url);
+            newsLinkInput.value = '';
+        }
+    });
 
-    // Form Handling
+    const renderLinkPreview = (url) => {
+        const div = document.createElement('div');
+        div.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.05); padding:5px 10px; border-radius:6px; font-size:0.8rem;';
+        div.innerHTML = `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px;">${url}</span>`;
+        
+        const remove = document.createElement('button');
+        remove.innerHTML = '<i class="fas fa-trash"></i>';
+        remove.style.cssText = 'background:none; border:none; color:#e74c3c; cursor:pointer; font-size:0.8rem;';
+        remove.onclick = (e) => {
+            e.preventDefault();
+            attachedLinks = attachedLinks.filter(l => l !== url);
+            div.remove();
+        };
+        
+        div.appendChild(remove);
+        linksPreviewContainer.appendChild(div);
+    };
+
+    // Save News
     formNews.addEventListener('submit', (e) => {
         e.preventDefault();
         
         const newsId = document.getElementById('newsId').value;
-        const mediaFile = document.getElementById('newsMedia').files[0];
+        const content = document.getElementById('newsContent').value;
+        const summary = content.length > 90 ? content.substring(0, 87) + '...' : content;
         
-        const processSubmission = (mediaData = null, mediaType = null) => {
-            const content = document.getElementById('newsContent').value;
-            const summary = content.length > 90 ? content.substring(0, 87) + '...' : content;
-            
-            const newsData = {
-                id: newsId ? parseInt(newsId) : Date.now(),
-                title: document.getElementById('newsTitle').value,
-                summary: summary,
-                content: content,
-                date: document.getElementById('newsDate').value,
-                icon: document.getElementById('newsIcon').value,
-                category: 'noticias',
-                media: mediaData,
-                mediaType: mediaType
-            };
-
-            if (newsId) {
-                // Update existing
-                updateNewsInDOM(newsData);
-            } else {
-                // Create new
-                createNewsCard(newsData);
-            }
-
-            saveNews(newsData);
-            closeCreateModal();
-            filterGrid();
+        const newsData = {
+            id: newsId ? parseInt(newsId) : Date.now(),
+            title: document.getElementById('newsTitle').value,
+            summary: summary,
+            content: content,
+            date: document.getElementById('newsDate').value,
+            icon: document.getElementById('newsIcon').value,
+            mediaList: attachedMedia,
+            links: attachedLinks
         };
 
-        if (mediaFile) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                processSubmission(event.target.result, mediaFile.type);
-            };
-            reader.readAsDataURL(mediaFile);
+        let savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
+        
+        if (newsId) {
+            // Edit mode
+            const index = savedNews.findIndex(n => n.id === newsData.id);
+            if (index > -1) savedNews[index] = newsData;
+            
+            // Update UI: Find existing card and replace it
+            const oldCard = document.querySelector(`.compact-news-card[data-id="${newsId}"]`);
+            if (oldCard) oldCard.remove();
         } else {
-            // For updates, we might want to keep existing media if no new file is chosen
-            let existingMedia = null;
-            let existingMediaType = null;
-            if (newsId) {
-                const existingCard = document.querySelector(`.news-card[data-id="${newsId}"]`);
-                if (existingCard) {
-                    existingMedia = existingCard.getAttribute('data-media');
-                    existingMediaType = existingCard.getAttribute('data-media-type');
-                }
-            }
-            processSubmission(existingMedia, existingMediaType);
+            // New mode
+            savedNews.push(newsData);
         }
+        
+        localStorage.setItem('portal_news', JSON.stringify(savedNews));
+
+        createNewsCard(newsData);
+        createNewsModal.classList.remove('active');
+        newsSidebar.classList.add('active');
     });
 
-    const updateNewsInDOM = (data) => {
-        const oldCard = document.querySelector(`.news-card[data-id="${data.id}"]`);
-        if (oldCard) {
-            oldCard.remove();
-            createNewsCard(data);
-        }
-    };
-
-    const createNewsCard = (data) => {
-        const grid = document.getElementById('appsGrid');
-        const card = document.createElement('div');
-        card.className = 'app-card news-card';
-        card.setAttribute('data-category', 'noticias');
-        card.setAttribute('data-id', data.id);
-        card.setAttribute('data-title', data.title);
-        card.setAttribute('data-media', data.media || '');
-        card.setAttribute('data-media-type', data.mediaType || '');
+    // 6. Sidebar Logic
+    const btnOpenNewsSidebar = document.getElementById('btnOpenNewsSidebar');
+    const btnCloseNewsSidebar = document.getElementById('btnCloseNewsSidebar');
+    const newsSidebar = document.getElementById('newsSidebar');
+    
+    if (btnOpenNewsSidebar && newsSidebar) {
+        btnOpenNewsSidebar.addEventListener('click', () => {
+            newsSidebar.classList.add('active');
+        });
         
-        // Date Formatting
+        btnCloseNewsSidebar.addEventListener('click', () => {
+            newsSidebar.classList.remove('active');
+        });
+    }
+
+    // Function to render news inside the sidebar reusing existing modal
+    const createNewsCard = (data) => {
+        const sidebarContent = document.getElementById('newsSidebarContent');
+        const card = document.createElement('div');
+        card.className = 'compact-news-card';
+        card.setAttribute('data-id', data.id);
+        
         const d = new Date(data.date);
         const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-        const day = d.getUTCDate(); // Using UTC day to avoid timezone shifts
+        const day = d.getUTCDate();
         const formattedDate = `${day} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 
-        let mediaTag = '';
-        if (data.media) {
-            mediaTag = `<span class="news-media-tag"><i class="fas fa-paperclip"></i> ${data.mediaType.startsWith('image') ? '(Imagen)' : '(Video)'}</span>`;
+        // Feature: use first image as thumb if generic icon is used
+        let thumbContent = `<i class="${data.icon || 'fas fa-newspaper'}"></i>`;
+        if (data.mediaList && data.mediaList.length > 0) {
+            const firstImg = data.mediaList.find(m => m.type.startsWith('image'));
+            if (firstImg) {
+                thumbContent = `<img src="${firstImg.data}" alt="thumb" style="width:100%; height:100%; border-radius:8px; object-fit:cover;">`;
+            }
         }
 
         card.innerHTML = `
-            <div class="admin-actions" style="display: ${isAuthorized ? 'flex' : 'none'};">
-                <button class="admin-action-btn btn-edit-news" title="Editar"><i class="fas fa-edit"></i></button>
-                <button class="admin-action-btn btn-delete-news" title="Eliminar"><i class="fas fa-trash"></i></button>
+            <div class="admin-actions-compact" style="display: ${isAuthorized ? 'flex' : 'none'};">
+                <button class="btn-edit-compact" title="Editar"><i class="fas fa-edit"></i></button>
+                <button class="btn-delete-compact" title="Eliminar"><i class="fas fa-trash"></i></button>
             </div>
-            <span class="news-date">${formattedDate}</span>
-            <div class="card-icon"><i class="${data.icon}"></i></div>
-            <div class="card-content">
-                <h3>${data.title}</h3>
-                <p class="news-desc">${data.summary}</p>
-                ${mediaTag}
-                <div style="display:none;" class="full-content">${data.content}</div>
+            <div class="compact-thumb">${thumbContent}</div>
+            <div class="compact-info">
+                <h4 class="compact-title">${data.title}</h4>
+                <span class="compact-date">${formattedDate}</span>
+                <p class="compact-desc">${data.summary || data.content}</p>
             </div>
-            <div class="card-footer"><a href="#" class="app-link">Leer más <i class="fas fa-chevron-right"></i></a></div>
         `;
 
-        // Delete Logic
-        card.querySelector('.btn-delete-news').addEventListener('click', (e) => {
+        // Logic for Admin Buttons
+        const btnDelete = card.querySelector('.btn-delete-compact');
+        btnDelete.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (confirm('¿Estás seguro de eliminar este aviso?')) {
+            if (confirm('¿Estás seguro de que deseas eliminar esta noticia?')) {
+                let savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
+                savedNews = savedNews.filter(n => n.id !== data.id);
+                localStorage.setItem('portal_news', JSON.stringify(savedNews));
                 card.remove();
-                deleteNewsFromStorage(data.id);
             }
         });
 
-        // Edit Logic
-        card.querySelector('.btn-edit-news').addEventListener('click', (e) => {
+        const btnEdit = card.querySelector('.btn-edit-compact');
+        btnEdit.addEventListener('click', (e) => {
             e.stopPropagation();
-            document.getElementById('adminModalTitle').innerText = 'Editar Aviso';
+            document.getElementById('adminModalTitle').innerText = 'Editar Noticia';
             document.getElementById('newsId').value = data.id;
             document.getElementById('newsTitle').value = data.title;
             document.getElementById('newsContent').value = data.content;
             document.getElementById('newsDate').value = data.date;
             document.getElementById('newsIcon').value = data.icon;
+            
+            // Load previews for edit
+            attachedMedia = data.mediaList || [];
+            attachedLinks = data.links || [];
+            
+            mediaPreviewContainer.innerHTML = '';
+            attachedMedia.forEach(renderMediaPreview);
+            
+            linksPreviewContainer.innerHTML = '';
+            attachedLinks.forEach(renderLinkPreview);
+            
             createNewsModal.classList.add('active');
         });
 
-        // Modal Logic
         card.addEventListener('click', () => {
             document.getElementById('modalTitle').innerText = data.title;
             document.getElementById('modalDate').innerText = formattedDate;
@@ -626,44 +671,47 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const mediaContainer = document.getElementById('modalMediaContainer');
             mediaContainer.innerHTML = '';
-            mediaContainer.classList.remove('active');
+            mediaContainer.style.display = 'none';
 
-            if (data.media) {
-                mediaContainer.classList.add('active');
-                if (data.mediaType.startsWith('image')) {
-                    const img = document.createElement('img');
-                    img.src = data.media;
-                    mediaContainer.appendChild(img);
-                } else if (data.mediaType.startsWith('video')) {
-                    const video = document.createElement('video');
-                    video.src = data.media;
-                    video.controls = true;
-                    mediaContainer.appendChild(video);
-                }
+            if (data.mediaList && data.mediaList.length > 0) {
+                mediaContainer.style.display = 'flex';
+                data.mediaList.forEach(item => {
+                    if (item.type.startsWith('image')) {
+                        const img = document.createElement('img');
+                        img.src = item.data;
+                        img.style.maxWidth = '100%';
+                        img.style.borderRadius = '12px';
+                        mediaContainer.appendChild(img);
+                    } else if (item.type.startsWith('video')) {
+                        const video = document.createElement('video');
+                        video.src = item.data;
+                        video.controls = true;
+                        video.style.maxWidth = '100%';
+                        video.style.borderRadius = '12px';
+                        mediaContainer.appendChild(video);
+                    }
+                });
+            }
+
+            const linksContainer = document.getElementById('modalLinksContainer');
+            linksContainer.innerHTML = '';
+            if (data.links && data.links.length > 0) {
+                data.links.forEach(url => {
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = '_blank';
+                    a.className = 'app-link';
+                    a.innerHTML = `<i class="fas fa-external-link-alt"></i> ${url}`;
+                    linksContainer.appendChild(a);
+                });
             }
 
             document.getElementById('newsModal').classList.add('active');
             document.body.style.overflow = 'hidden';
+            newsSidebar.classList.remove('active');
         });
 
-        grid.prepend(card);
-    };
-
-    const saveNews = (item) => {
-        let savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
-        const index = savedNews.findIndex(n => n.id === item.id);
-        if (index > -1) {
-            savedNews[index] = item;
-        } else {
-            savedNews.push(item);
-        }
-        localStorage.setItem('portal_news', JSON.stringify(savedNews));
-    };
-
-    const deleteNewsFromStorage = (id) => {
-        let savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
-        savedNews = savedNews.filter(n => n.id !== id);
-        localStorage.setItem('portal_news', JSON.stringify(savedNews));
+        sidebarContent.prepend(card);
     };
 
     const loadSavedNews = () => {
@@ -671,7 +719,32 @@ document.addEventListener('DOMContentLoaded', () => {
         savedNews.forEach(item => createNewsCard(item));
     };
 
-    loadSavedNews(); // Load on start
+    loadSavedNews();
+    
+    // Bind existing static cards inside the sidebar to the modal
+    const staticNewsCards = document.querySelectorAll('.compact-news-card');
+    staticNewsCards.forEach(card => {
+        // Skip dynamically created ones which already have listeners
+        if (card.hasAttribute('data-id')) return;
+        
+        card.addEventListener('click', () => {
+            const title = card.getAttribute('data-title');
+            const date = card.getAttribute('data-date');
+            const content = card.getAttribute('data-content');
+            
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDate').innerText = date;
+            document.getElementById('modalBodyText').innerText = content;
+            
+            const mediaContainer = document.getElementById('modalMediaContainer');
+            mediaContainer.innerHTML = '';
+            mediaContainer.classList.remove('active');
+
+            document.getElementById('newsModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            newsSidebar.classList.remove('active');
+        });
+    });
 
     // 6. User Dropdown Logic
     const userProfileBtn = document.getElementById('userProfileBtn');

@@ -53,21 +53,12 @@
 
 
             <nav class="primary-nav">
-                <button class="nav-btn" data-view="apps"><i class="fas fa-th-large"></i> Aplicaciones</button>
-                <button id="navAvisos" class="nav-btn active" data-view="noticias"><i class="fas fa-newspaper"></i>
-                    Avisos</button>
-
+                <button class="nav-btn active" data-view="apps"><i class="fas fa-th-large"></i> Aplicaciones</button>
                 <button class="nav-btn" data-view="desarrollo"><i class="fas fa-flask"></i> Desarrollo</button>
             </nav>
 
 
             <div class="actions-area">
-
-                <button id="btnCreateNews" class="admin-btn" style="display: none;">
-                    <i class="fas fa-plus-circle"></i> Crear Aviso
-                </button>
-
-
                 <div class="user-profile" id="userProfileBtn">
                     <div class="user-info">
                         <span class="user-name">Usuario Corporativo</span>
@@ -117,18 +108,6 @@
             </nav>
 
 
-            <div id="welcomeBanner" class="welcome-banner">
-                <div class="banner-icon"><i class="fas fa-info-circle"></i></div>
-                <div class="banner-text">
-                    <h3>Bienvenido al Portal Pastitec</h3>
-                    <p>Este portal centraliza todas las aplicaciones internas de la organización para facilitar su
-                        acceso. Aquí podrá gestionar los diferentes sistemas corporativos y mantenerse informado sobre
-                        las últimas novedades, actualizaciones importantes y avisos técnicos mediante nuestra sección de
-                        <b>avisos</b>.
-                    </p>
-                </div>
-            </div>
-
 
             <div class="apps-grid" id="appsGrid">
 
@@ -139,7 +118,7 @@
                     <div class="card-icon"><img src="assets/Logos/Activos.png" alt="ACTIVOS Logo" class="app-logo">
                     </div>
                     <div class="card-content">
-                        <h3>ACTIVOS</h3>
+                        <h3>ACTIVOS - 2</h3>
                     </div>
                     <div class="card-footer"><a href="http://172.16.2.111:8080/Activos/" class="app-link">Abrir <i
                                 class="fas fa-chevron-right"></i></a>
@@ -484,42 +463,6 @@
                             <i class="fas fa-chevron-right"></i></a></div>
                 </div>
 
-                <!-- Noticias -->
-                <div class="app-card news-card" data-category="noticias"
-                    data-title="Mantenimiento Programado Servidores">
-                    <span class="news-date">06 Abr 2024</span>
-                    <div class="card-icon news-icon-maint"><i class="fas fa-tools"></i></div>
-                    <div class="card-content">
-                        <h3>Mantenimiento Programado</h3>
-                        <p class="news-desc">Este sábado se realizará un mantenimiento preventivo en el core del sistema
-                            ERP de 10:00 PM a 02:00 AM.</p>
-                    </div>
-                    <div class="card-footer"><a href="#" class="app-link">Leer más <i
-                                class="fas fa-chevron-right"></i></a></div>
-                </div>
-                <div class="app-card news-card" data-category="noticias" data-title="Nueva Funcionalidad en Daruma">
-                    <span class="news-date">08 Abr 2024</span>
-                    <div class="card-icon news-icon-launch"><i class="fas fa-rocket"></i></div>
-                    <div class="card-content">
-                        <h3>Nueva Función Daruma</h3>
-                        <p class="news-desc">Ya está habilitada la firma digital para los documentos de gestión humana
-                            dentro del módulo Daruma.</p>
-                    </div>
-                    <div class="card-footer"><a href="#" class="app-link">Leer más <i
-                                class="fas fa-chevron-right"></i></a></div>
-                </div>
-                <div class="app-card news-card" data-category="noticias" data-title="Seguridad: Cambio de Contraseñas">
-                    <span class="news-date">10 Abr 2024</span>
-                    <div class="card-icon news-icon-alert"><i class="fas fa-shield-virus"></i></div>
-                    <div class="card-content">
-                        <h3>Protocolo Seguridad</h3>
-                        <p class="news-desc">Recordamos a todos los colaboradores que por políticas de SGSI deben
-                            renovar su contraseña de correo mensualmente.</p>
-                    </div>
-                    <div class="card-footer"><a href="#" class="app-link">Leer más <i
-                                class="fas fa-chevron-right"></i></a></div>
-                </div>
-
                 <!-- Correo -->
                 <div class="app-card" data-category="correo" data-title="ZOHO MAIL">
                     <div class="card-icon"><img src="assets/Logos/Zho2.png" alt="ZHO MAIL Logo" class="app-logo"></div>
@@ -570,6 +513,33 @@
             </div>
         </main>
 
+        <!-- Boton lateral de noticias -->
+        <button id="btnOpenNewsSidebar" class="news-sidebar-btn" title="Noticias">
+            <i class="fas fa-newspaper"></i> <span>Noticias</span>
+        </button>
+        
+        <!-- Barra lateral de noticias -->
+        <div id="newsSidebar" class="news-sidebar">
+            <div class="sidebar-header">
+                <h2 style="font-size: 1.2rem; color: var(--primary-color);">Noticias</h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button id="btnCreateNewsSidebar" class="admin-btn" style="display: none; padding: 6px 12px; font-size: 0.75rem;"><i class="fas fa-plus"></i> Nueva noticia</button>
+                    <button id="btnCloseNewsSidebar" class="modal-close" style="position: static;"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div class="sidebar-content" id="newsSidebarContent">
+                <!-- Noticias (Estáticas + Dinámicas) -->
+                <div class="compact-news-card" data-title="Bienvenida al aplicativo" data-date="13 Abr 2026" data-content="Te damos la bienvenida al rediseño completo del Portal de Aplicativos. Hemos trabajado para ofrecerte una experiencia estructurada, más moderna, veloz y completamente centralizada. Podrás encontrar fácilmente todas las herramientas de TI organizadas y estar al tanto de todas nuestras novedades corporativas.">
+                    <div class="compact-thumb"><i class="fas fa-rocket" style="color: #2ecc71;"></i></div>
+                    <div class="compact-info">
+                        <h4 class="compact-title">Bienvenida al Aplicativo</h4>
+                        <span class="compact-date">13 Abr 2026</span>
+                        <p class="compact-desc">Te presentamos el rediseño del portal de aplicativos anterior. Disfruta de una experiencia más moderna, rápida y centralizada.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
 
         <footer class="footer">
             <p>&copy; 2026 Portal de Aplicaciones Corporativas . <b>TI</b> . Todos los derechos reservados. <span
@@ -592,8 +562,9 @@
                 <h2 id="modalTitle"></h2>
             </div>
             <div class="modal-body">
-                <div id="modalMediaContainer" class="modal-media-container"></div>
-                <p id="modalBodyText"></p>
+                <div id="modalMediaContainer" class="modal-media-container" style="display: flex; flex-direction: column; gap: 10px; align-items: center;"></div>
+                <p id="modalBodyText" style="margin-top: 15px;"></p>
+                <div id="modalLinksContainer" style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;"></div>
             </div>
             <div class="modal-footer">
                 <button class="btn-close-modal">Cerrar</button>
@@ -606,20 +577,18 @@
         <div class="modal-content admin-modal">
             <button class="modal-close"><i class="fas fa-times"></i></button>
             <div class="modal-header">
-                <h2 id="adminModalTitle">Publicar Nuevo Aviso</h2>
+                <h2 id="adminModalTitle">Publicar Nueva Noticia</h2>
                 <p>Completa los campos para informar a la organización.</p>
             </div>
             <form id="formNews">
                 <input type="hidden" id="newsId">
                 <div class="form-group">
-                    <label for="newsTitle">Título del Aviso</label>
-
-                    <input type="text" id="newsTitle" placeholder="Ej: Nueva versión de Daruma" required>
+                    <label for="newsTitle">Título</label>
+                    <input type="text" id="newsTitle" placeholder="Ej: Nueva actualización" required>
                 </div>
                 <div class="form-group">
                     <label for="newsContent">Contenido Detallado</label>
-                    <textarea id="newsContent" rows="4" placeholder="Toda la información completa..."
-                        required></textarea>
+                    <textarea id="newsContent" rows="4" placeholder="Información completa..." required></textarea>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -627,27 +596,37 @@
                         <input type="date" id="newsDate" required>
                     </div>
                     <div class="form-group">
-                        <label for="newsIcon">Icono (Clase FontAwesome)</label>
+                        <label for="newsIcon">Icono</label>
                         <select id="newsIcon">
                             <option value="fas fa-bullhorn">Aviso (Bullhorn)</option>
                             <option value="fas fa-rocket">Lanzamiento (Rocket)</option>
                             <option value="fas fa-tools">Mantenimiento (Tools)</option>
                             <option value="fas fa-shield-virus">Seguridad (Shield)</option>
                             <option value="fas fa-info-circle" selected>Información (Info)</option>
+                            <option value="fas fa-newspaper">Noticias (Newspaper)</option>
                         </select>
                     </div>
                 </div>
+                
                 <div class="form-group">
-                    <label for="newsMedia">Multimedia (Opcional - Imagen o Video MP4)</label>
-                    <input type="file" id="newsMedia" accept="image/png, image/jpeg, video/mp4"
-                        class="form-control-file">
-                    <small style="color: var(--text-muted); font-size: 0.75rem;">Formatos: JPG, PNG, MP4</small>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-cancel-modal">Cancelar</button>
-                    <button type="submit" class="btn-submit-news">Publicar Ahora</button>
+                    <label>Adjuntos Multimedia (Múltiples Imágenes o Videos)</label>
+                    <input type="file" id="newsMediaMulti" accept="image/*, video/*" multiple class="form-control-file">
+                    <div id="mediaPreviewContainer" style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;"></div>
                 </div>
 
+                <div class="form-group">
+                    <label>Adjuntar Links</label>
+                    <div style="display:flex; gap:10px;">
+                        <input type="url" id="newsLinkInput" placeholder="https://ejemplo.com" style="flex:1; padding: 10px; border-radius:8px; border: 1px solid var(--card-border);">
+                        <button type="button" id="btnAddLink" class="admin-btn" style="border-radius: 8px;">Agregar</button>
+                    </div>
+                    <div id="linksPreviewContainer" style="display: flex; flex-direction: column; gap: 5px; margin-top: 10px;"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="btnCancelCreateNews" class="btn-cancel-modal">Cancelar</button>
+                    <button type="submit" class="btn-submit-news">Guardar Noticia</button>
+                </div>
             </form>
         </div>
     </div>
@@ -660,11 +639,8 @@
                 <h2>Digitar código</h2>
             </div>
             <div class="form-group" style="margin-top: 15px;">
-                <input type="password" id="secretCodeInput" placeholder="####"
-                    style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
-                <p id="secretErrorMessage"
-                    style="color: #e74c3c; font-size: 0.8rem; text-align: center; display: none; margin-top: 10px;">
-                    Código incorrecto</p>
+                <input type="password" id="secretCodeInput" placeholder="####" style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
+                <p id="secretErrorMessage" style="color: #e74c3c; font-size: 0.8rem; text-align: center; display: none; margin-top: 10px;">Código incorrecto</p>
             </div>
             <div class="modal-footer" style="justify-content: center; border: none; margin-top: 20px;">
                 <button id="btnValidateCode" class="btn-submit-news" style="width: 100%;">Validar</button>
