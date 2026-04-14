@@ -148,9 +148,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!welcomeHeading) return;
 
         const hour = new Date().getHours();
-        let greeting = 'Bienvenido de nuevo';
+        let greeting = 'Bienvenido';
 
-        if (hour >= 5 && hour < 12) greeting = 'Buenos días';
+        if (hour >= 6 && hour < 12) greeting = 'Buenos días';
         else if (hour >= 12 && hour < 19) greeting = 'Buenas tardes';
         else greeting = 'Buenas noches';
 
@@ -205,10 +205,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (matchesView && matchesSearch && matchesCategory) {
                     card.style.display = 'flex';
                     card.classList.remove('hidden-element');
-                    card.style.animation = 'fadeIn 0.4s ease forwards';
+                    // Intersection observer handles the animation now
+                    // observer.observe(card);
                 } else {
                     card.style.display = 'none';
-                    card.style.setProperty('display', 'none', 'important');
                     card.classList.add('hidden-element');
                 }
             } catch (err) {
@@ -216,6 +216,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 card.style.display = 'none'; // Fallback
             }
         });
+        
+        // Re-run observer after filtering
+        if (typeof initRevealAnimation === 'function') initRevealAnimation();
     };
 
     // --- EXECUTE INITIAL SYNC IMMEDIATELY ---
@@ -288,19 +291,63 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 3. Ambient Animations
-    document.addEventListener('mousemove', (e) => {
+    // 3. Ambient Animations (Optimized)
+    const initAmbientParallax = () => {
         const bgBlobs = document.querySelectorAll('.blob');
-        const mouseX = e.clientX / window.innerWidth;
-        const mouseY = e.clientY / window.innerHeight;
+        let mouseX = 0, mouseY = 0;
+        let currentX = 0, currentY = 0;
 
-        bgBlobs.forEach((blob, index) => {
-            const speed = (index + 1) * 30;
-            const x = (mouseX * speed);
-            const y = (mouseY * speed);
-            blob.style.transform = `translate(${x}px, ${y}px)`;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 40;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 40;
         });
-    });
+
+        const animate = () => {
+            // Smooth interpolation (lerp)
+            currentX += (mouseX - currentX) * 0.05;
+            currentY += (mouseY - currentY) * 0.05;
+
+            bgBlobs.forEach((blob, index) => {
+                const depth = (index + 1) * 0.6;
+                blob.style.transform = `translate(${currentX * depth}px, ${currentY * depth}px)`;
+            });
+
+            requestAnimationFrame(animate);
+        };
+        
+        animate();
+    };
+    
+    initAmbientParallax();
+
+    // 3.1 Reveal Animation on Scroll
+    const initRevealAnimation = () => {
+        const revealElements = document.querySelectorAll('.app-card, .welcome-section, .compact-news-card');
+        
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal-active');
+                    // Once revealed, we can stop observing it
+                    // observer.unobserve(entry.target); 
+                }
+            });
+        }, observerOptions);
+
+        revealElements.forEach(el => {
+            if (!el.classList.contains('reveal-element')) {
+                el.classList.add('reveal-element');
+            }
+            observer.observe(el);
+        });
+    };
+
+    initRevealAnimation();
 
     // 4. Modal Management (News)
     const newsModal = document.getElementById('newsModal');
@@ -435,6 +482,37 @@ document.addEventListener('DOMContentLoaded', () => {
     secretCodeModal.querySelector('.modal-close').addEventListener('click', () => {
         secretCodeModal.classList.remove('active');
     });
+
+    // --- Unseen News Logic ---
+    const newsBadge = document.getElementById('newsBadge');
+    
+    const getSeenNews = () => JSON.parse(localStorage.getItem('noticiasVistas') || '[]');
+    
+    const markNewsAsSeen = (id) => {
+        const seen = getSeenNews();
+        if (!seen.includes(id)) {
+            seen.push(id.toString());
+            localStorage.setItem('noticiasVistas', JSON.stringify(seen));
+            checkNewNews();
+        }
+    };
+
+    const checkNewNews = () => {
+        const seen = getSeenNews();
+        let allNewsIds = [];
+        
+        // Dynamic news
+        const savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
+        savedNews.forEach(n => allNewsIds.push(n.id.toString()));
+        
+        // Static news (hardcoded ID)
+        allNewsIds.push('static_welcome_2026');
+
+        const hasUnseen = allNewsIds.some(id => !seen.includes(id));
+        if (newsBadge) {
+            newsBadge.style.display = hasUnseen ? 'block' : 'none';
+        }
+    };
 
     // --- Form Logic ---
     btnCreateNewsSidebar.addEventListener('click', () => {
@@ -576,6 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('portal_news', JSON.stringify(savedNews));
 
         createNewsCard(newsData);
+        checkNewNews(); // Update indicator for new news
         createNewsModal.classList.remove('active');
         newsSidebar.classList.add('active');
     });
@@ -586,12 +665,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const newsSidebar = document.getElementById('newsSidebar');
     
     if (btnOpenNewsSidebar && newsSidebar) {
-        btnOpenNewsSidebar.addEventListener('click', () => {
-            newsSidebar.classList.add('active');
-        });
+        const newsSidebarOverlay = document.getElementById('newsSidebarOverlay');
         
-        btnCloseNewsSidebar.addEventListener('click', () => {
+        window.closeNewsSidebar = () => {
             newsSidebar.classList.remove('active');
+            if (newsSidebarOverlay) newsSidebarOverlay.classList.remove('active');
+        };
+
+        btnOpenNewsSidebar.addEventListener('click', (e) => {
+            e.stopPropagation(); 
+            newsSidebar.classList.add('active');
+            if (newsSidebarOverlay) newsSidebarOverlay.classList.add('active');
+        });
+
+        btnCloseNewsSidebar.addEventListener('click', window.closeNewsSidebar);
+
+        if (newsSidebarOverlay) {
+            newsSidebarOverlay.addEventListener('click', window.closeNewsSidebar);
+        }
+
+        // Cierre al hacer click fuera (fallback preventivo)
+        document.addEventListener('click', (e) => {
+            if (newsSidebar.classList.contains('active')) {
+                const isClickInsideSidebar = newsSidebar.contains(e.target);
+                const isClickOnOpenBtn = btnOpenNewsSidebar.contains(e.target);
+                
+                if (!isClickInsideSidebar && !isClickOnOpenBtn) {
+                    window.closeNewsSidebar();
+                }
+            }
         });
     }
 
@@ -599,7 +701,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const createNewsCard = (data) => {
         const sidebarContent = document.getElementById('newsSidebarContent');
         const card = document.createElement('div');
-        card.className = 'compact-news-card';
+        card.className = 'compact-news-card dynamic-card';
         card.setAttribute('data-id', data.id);
         
         const d = new Date(data.date);
@@ -667,7 +769,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.addEventListener('click', () => {
             document.getElementById('modalTitle').innerText = data.title;
             document.getElementById('modalDate').innerText = formattedDate;
-            document.getElementById('modalBodyText').innerText = data.content;
+            document.getElementById('modalBodyText').innerHTML = data.content;
             
             const mediaContainer = document.getElementById('modalMediaContainer');
             mediaContainer.innerHTML = '';
@@ -708,7 +810,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             document.getElementById('newsModal').classList.add('active');
             document.body.style.overflow = 'hidden';
-            newsSidebar.classList.remove('active');
+            if (window.closeNewsSidebar) window.closeNewsSidebar();
+            markNewsAsSeen(data.id); // Mark as seen on click
         });
 
         sidebarContent.prepend(card);
@@ -717,6 +820,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadSavedNews = () => {
         let savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
         savedNews.forEach(item => createNewsCard(item));
+        checkNewNews(); // Initial check
     };
 
     loadSavedNews();
@@ -724,8 +828,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Bind existing static cards inside the sidebar to the modal
     const staticNewsCards = document.querySelectorAll('.compact-news-card');
     staticNewsCards.forEach(card => {
-        // Skip dynamically created ones which already have listeners
-        if (card.hasAttribute('data-id')) return;
+        // Skip dynamically created ones to avoid double listeners
+        if (card.classList.contains('dynamic-card')) return;
         
         card.addEventListener('click', () => {
             const title = card.getAttribute('data-title');
@@ -734,7 +838,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('modalDate').innerText = date;
-            document.getElementById('modalBodyText').innerText = content;
+            document.getElementById('modalBodyText').innerHTML = content;
             
             const mediaContainer = document.getElementById('modalMediaContainer');
             mediaContainer.innerHTML = '';
@@ -742,7 +846,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             document.getElementById('newsModal').classList.add('active');
             document.body.style.overflow = 'hidden';
-            newsSidebar.classList.remove('active');
+            if (window.closeNewsSidebar) window.closeNewsSidebar();
+            
+            const staticId = card.getAttribute('data-id');
+            if (staticId) markNewsAsSeen(staticId); // Mark static as seen
         });
     });
 
@@ -798,6 +905,101 @@ document.addEventListener('DOMContentLoaded', () => {
     activityEvents.forEach(event => {
         document.addEventListener(event, resetInactivityTimer, true);
     });
+
+    // 8. Footer Modals Logic
+    const linkPrivacy = document.getElementById('linkPrivacy');
+    const linkHelp = document.getElementById('linkHelp');
+    const linkContact = document.getElementById('linkContact');
+
+    if (linkPrivacy) {
+        linkPrivacy.addEventListener('click', (e) => {
+            e.preventDefault();
+            modalTitle.innerText = "Política de Privacidad";
+            modalDate.innerText = "";
+            modalBodyText.innerHTML = `
+                <p style="margin-bottom: 10px;">En esta sección puedes consultar la política interna de tratamiento de datos personales de la empresa.</p>
+                <p style="margin-bottom: 10px;">Este documento contiene la información relacionada con el manejo, protección y tratamiento de datos personales dentro de la organización.</p>
+                <p>Para consultar el documento completo, utiliza el botón disponible a continuación.</p>
+            `;
+            
+            const mediaContainer = document.getElementById('modalMediaContainer');
+            mediaContainer.innerHTML = '';
+            mediaContainer.style.display = 'none';
+
+            const linksContainer = document.getElementById('modalLinksContainer');
+            linksContainer.innerHTML = `
+                <a href="https://plastitec-sa.com/img/PL_01_POL%C3%8DTICA_GENERAL_TRATAMIENTO_DE_DATOS_PERSONALES_2024_12.pdf" target="_blank" class="btn-submit-news" style="text-decoration:none; display:inline-flex; width:auto; padding: 12px 24px; margin: 10px auto;">
+                    <i class="fas fa-file-pdf" style="margin-right:8px;"></i> Consultar Política de Datos
+                </a>
+            `;
+            
+            newsModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            if (window.closeNewsSidebar) window.closeNewsSidebar();
+        });
+    }
+
+    if (linkHelp) {
+        linkHelp.addEventListener('click', (e) => {
+            e.preventDefault();
+            modalTitle.innerText = "Ayuda del Portal";
+            modalDate.innerText = "";
+            modalBodyText.innerHTML = `
+                <p style="margin-bottom: 10px;">Este portal ha sido diseñado como un ecosistema digital para facilitar el acceso a las aplicaciones internas de la empresa.</p>
+                <p>Desde este portal podrás:</p>
+                <ul style="margin-left: 20px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; list-style: none;">
+                    <li><i class="fas fa-check-circle" style="color: var(--secondary-color-1); margin-right: 8px;"></i> Acceder rápidamente a las aplicaciones corporativas.</li>
+                    <li><i class="fas fa-check-circle" style="color: var(--secondary-color-1); margin-right: 8px;"></i> Consultar noticias y avisos importantes.</li>
+                    <li><i class="fas fa-check-circle" style="color: var(--secondary-color-1); margin-right: 8px;"></i> Mantenerte informado sobre novedades internas.</li>
+                    <li><i class="fas fa-check-circle" style="color: var(--secondary-color-1); margin-right: 8px;"></i> Navegar entre herramientas de uso diario de forma organizada.</li>
+                </ul>
+                <p style="margin-top: 15px;">Si encuentras algún inconveniente o necesitas apoyo, puedes comunicarte con el área de soporte a través de la sección de contacto.</p>
+            `;
+            
+            const mediaContainer = document.getElementById('modalMediaContainer');
+            mediaContainer.innerHTML = '';
+            mediaContainer.style.display = 'none';
+
+            const linksContainer = document.getElementById('modalLinksContainer');
+            linksContainer.innerHTML = '';
+            
+            newsModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            if (window.closeNewsSidebar) window.closeNewsSidebar();
+        });
+    }
+
+    if (linkContact) {
+        linkContact.addEventListener('click', (e) => {
+            e.preventDefault();
+            modalTitle.innerText = "Contacto Soporte TI";
+            modalDate.innerText = "";
+            modalBodyText.innerHTML = `
+                <div style="background: rgba(35, 57, 105, 0.05); padding: 25px; border-radius: 12px; margin-bottom: 20px; text-align: center; border: 1px solid rgba(35, 57, 105, 0.1);">
+                    <p style="margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Extensiones</p>
+                    <p style="font-size: 1.8rem; color: var(--primary-color); font-weight: 800; margin-bottom: 20px;">250 - 235</p>
+                    
+                    <div style="border-top: 1px dashed rgba(35, 57, 105, 0.2); margin: 20px 0;"></div>
+                    
+                    <p style="margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Correo de contacto</p>
+                    <p style="color: var(--secondary-color-1); font-weight: 700; font-size: 1.1rem;">soporte.ti@plastitec-sa.com</p>
+                </div>
+                <p style="margin-bottom: 10px; color: var(--text-main);">El área de soporte TI se encuentra siempre atenta a los casos enviados y al servicio de los usuarios de la empresa.</p>
+                <p style="color: var(--text-main);">Si presentas algún inconveniente técnico o necesitas asistencia, no dudes en comunicarte con nosotros.</p>
+            `;
+            
+            const mediaContainer = document.getElementById('modalMediaContainer');
+            mediaContainer.innerHTML = ''; // Limpiamos para evitar manchas visuales
+            mediaContainer.style.display = 'none';
+
+            const linksContainer = document.getElementById('modalLinksContainer');
+            linksContainer.innerHTML = '';
+            
+            newsModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            if (window.closeNewsSidebar) window.closeNewsSidebar();
+        });
+    }
 
     // Initialize timer
     resetInactivityTimer();

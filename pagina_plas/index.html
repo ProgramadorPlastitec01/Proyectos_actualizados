@@ -118,7 +118,7 @@
                     <div class="card-icon"><img src="assets/Logos/Activos.png" alt="ACTIVOS Logo" class="app-logo">
                     </div>
                     <div class="card-content">
-                        <h3>ACTIVOS - 2</h3>
+                        <h3>ACTIVOS</h3>
                     </div>
                     <div class="card-footer"><a href="http://172.16.2.111:8080/Activos/" class="app-link">Abrir <i
                                 class="fas fa-chevron-right"></i></a>
@@ -442,6 +442,16 @@
                             class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
                     </div>
                 </div>
+                <div class="app-card" data-category="otros" data-title="BioTime">
+                    <div class="card-icon"><img src="assets/Logos/BioTime.png" alt="BioTime Logo" class="app-logo">
+                    </div>
+                    <div class="card-content">
+                        <h3>BioTime</h3>
+                    </div>
+                    <div class="card-footer"><a href="https://172.16.1.252/" class="app-link">Abrir <i
+                                class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
 
                 <!-- Desarrollo en proceso -->
                 <div class="app-card" data-category="desarrollo" data-title="COA">
@@ -515,26 +525,36 @@
 
         <!-- Boton lateral de noticias -->
         <button id="btnOpenNewsSidebar" class="news-sidebar-btn" title="Noticias">
+            <div id="newsBadge" class="notification-badge" style="display: none;"></div>
             <i class="fas fa-newspaper"></i> <span>Noticias</span>
         </button>
-        
+
+        <!-- Overlay para desenfoque de fondo -->
+        <div id="newsSidebarOverlay" class="sidebar-overlay-bg"></div>
+
         <!-- Barra lateral de noticias -->
         <div id="newsSidebar" class="news-sidebar">
             <div class="sidebar-header">
                 <h2 style="font-size: 1.2rem; color: var(--primary-color);">Noticias</h2>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <button id="btnCreateNewsSidebar" class="admin-btn" style="display: none; padding: 6px 12px; font-size: 0.75rem;"><i class="fas fa-plus"></i> Nueva noticia</button>
-                    <button id="btnCloseNewsSidebar" class="modal-close" style="position: static;"><i class="fas fa-times"></i></button>
+                    <button id="btnCreateNewsSidebar" class="admin-btn"
+                        style="display: none; padding: 6px 12px; font-size: 0.75rem;"><i class="fas fa-plus"></i> Nueva
+                        noticia</button>
+                    <button id="btnCloseNewsSidebar" class="modal-close" style="position: static;"><i
+                            class="fas fa-times"></i></button>
                 </div>
             </div>
             <div class="sidebar-content" id="newsSidebarContent">
                 <!-- Noticias (Estáticas + Dinámicas) -->
-                <div class="compact-news-card" data-title="Bienvenida al aplicativo" data-date="13 Abr 2026" data-content="Te damos la bienvenida al rediseño completo del Portal de Aplicativos. Hemos trabajado para ofrecerte una experiencia estructurada, más moderna, veloz y completamente centralizada. Podrás encontrar fácilmente todas las herramientas de TI organizadas y estar al tanto de todas nuestras novedades corporativas.">
+                <div class="compact-news-card" data-id="static_welcome_2026" data-title="Bienvenida al aplicativo"
+                    data-date="13 Abr 2026"
+                    data-content="Te damos la bienvenida al rediseño completo del Portal de Aplicativos. Hemos trabajado para ofrecerte una experiencia estructurada, más moderna, veloz y completamente centralizada. Podrás encontrar fácilmente todas las herramientas de TI organizadas y estar al tanto de todas nuestras novedades corporativas.">
                     <div class="compact-thumb"><i class="fas fa-rocket" style="color: #2ecc71;"></i></div>
                     <div class="compact-info">
                         <h4 class="compact-title">Bienvenida al Aplicativo</h4>
                         <span class="compact-date">13 Abr 2026</span>
-                        <p class="compact-desc">Te presentamos el rediseño del portal de aplicativos anterior. Disfruta de una experiencia más moderna, rápida y centralizada.</p>
+                        <p class="compact-desc">Te presentamos el rediseño del portal de aplicativos anterior. Disfruta
+                            de una experiencia más moderna, rápida y centralizada.</p>
                     </div>
                 </div>
             </div>
@@ -546,9 +566,9 @@
                     id="footerTrigger" style="cursor: pointer;">PLASTITEC S.A.S</span></p>
 
             <div class="footer-links">
-                <a href="#">Privacidad</a>
-                <a href="#">Ayuda</a>
-                <a href="#">Contacto</a>
+                <a href="#" id="linkPrivacy">Privacidad</a>
+                <a href="#" id="linkHelp">Ayuda</a>
+                <a href="#" id="linkContact">Contacto</a>
             </div>
         </footer>
     </div>
@@ -562,9 +582,11 @@
                 <h2 id="modalTitle"></h2>
             </div>
             <div class="modal-body">
-                <div id="modalMediaContainer" class="modal-media-container" style="display: flex; flex-direction: column; gap: 10px; align-items: center;"></div>
+                <div id="modalMediaContainer" class="modal-media-container"
+                    style="display: flex; flex-direction: column; gap: 10px; align-items: center;"></div>
                 <p id="modalBodyText" style="margin-top: 15px;"></p>
-                <div id="modalLinksContainer" style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;"></div>
+                <div id="modalLinksContainer"
+                    style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;"></div>
             </div>
             <div class="modal-footer">
                 <button class="btn-close-modal">Cerrar</button>
@@ -607,20 +629,24 @@
                         </select>
                     </div>
                 </div>
-                
+
                 <div class="form-group">
                     <label>Adjuntos Multimedia (Múltiples Imágenes o Videos)</label>
                     <input type="file" id="newsMediaMulti" accept="image/*, video/*" multiple class="form-control-file">
-                    <div id="mediaPreviewContainer" style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;"></div>
+                    <div id="mediaPreviewContainer"
+                        style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;"></div>
                 </div>
 
                 <div class="form-group">
                     <label>Adjuntar Links</label>
                     <div style="display:flex; gap:10px;">
-                        <input type="url" id="newsLinkInput" placeholder="https://ejemplo.com" style="flex:1; padding: 10px; border-radius:8px; border: 1px solid var(--card-border);">
-                        <button type="button" id="btnAddLink" class="admin-btn" style="border-radius: 8px;">Agregar</button>
+                        <input type="url" id="newsLinkInput" placeholder="https://ejemplo.com"
+                            style="flex:1; padding: 10px; border-radius:8px; border: 1px solid var(--card-border);">
+                        <button type="button" id="btnAddLink" class="admin-btn"
+                            style="border-radius: 8px;">Agregar</button>
                     </div>
-                    <div id="linksPreviewContainer" style="display: flex; flex-direction: column; gap: 5px; margin-top: 10px;"></div>
+                    <div id="linksPreviewContainer"
+                        style="display: flex; flex-direction: column; gap: 5px; margin-top: 10px;"></div>
                 </div>
 
                 <div class="modal-footer">
@@ -639,8 +665,11 @@
                 <h2>Digitar código</h2>
             </div>
             <div class="form-group" style="margin-top: 15px;">
-                <input type="password" id="secretCodeInput" placeholder="####" style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
-                <p id="secretErrorMessage" style="color: #e74c3c; font-size: 0.8rem; text-align: center; display: none; margin-top: 10px;">Código incorrecto</p>
+                <input type="password" id="secretCodeInput" placeholder="####"
+                    style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
+                <p id="secretErrorMessage"
+                    style="color: #e74c3c; font-size: 0.8rem; text-align: center; display: none; margin-top: 10px;">
+                    Código incorrecto</p>
             </div>
             <div class="modal-footer" style="justify-content: center; border: none; margin-top: 20px;">
                 <button id="btnValidateCode" class="btn-submit-news" style="width: 100%;">Validar</button>
