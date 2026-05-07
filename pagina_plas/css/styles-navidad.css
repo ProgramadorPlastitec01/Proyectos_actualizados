@@ -1,0 +1,227 @@
+/*
+ * ============================================================
+ *  MODO NAVIDAD — Portal Pastitec
+ *  Archivo : css/styles-navidad.css
+ *
+ *  Activar  → descomentar en index.html
+ *  Desact.  → comentar   en index.html
+ *
+ *  ⚠ Completamente independiente de styles.css.
+ *     Cuando está comentado no afecta nada.
+ *
+ *  Modular: clonable para Halloween, aniversarios, etc.
+ * ============================================================
+ */
+
+
+/* ─────────────────────────────────────────────────────────────
+   1. FONDO NAVIDEÑO SUTIL
+   Overlay de gradiente radial muy suave que da "calor" rojo
+   al fondo sin opacar el diseño corporativo.
+   pointer-events:none garantiza que no intercepta clics.
+───────────────────────────────────────────────────────────── */
+
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Dos focos de luz suave: rojo cálido arriba-derecha,
+       verde pino muy tenue abajo-izquierda */
+    background:
+        radial-gradient(ellipse 60% 45% at 90% 5%,  rgba(180, 30, 30, 0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 55% 40% at 5%  95%, rgba(20,  90, 40, 0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   2. CAPAS DE NIEVE (portal principal)
+   position:fixed + pointer-events:none → copos decorativos
+   que nunca bloquean clics ni navegación.
+───────────────────────────────────────────────────────────── */
+
+#snow-back,
+#snow-front {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* Detrás del contenido (nivel de los blobs) */
+#snow-back  { z-index: 1; }
+
+/* Delante del grid, detrás del header/sidebar/modales */
+#snow-front { z-index: 50; }  /* header=100 | modales=2000 */
+
+
+/* ─────────────────────────────────────────────────────────────
+   3. CAPA DE NIEVE EN SPLASH SCREEN
+   El splash tiene z-index:9999. Los copos dentro del splash
+   se inyectan directamente en su contenedor via JS y usan
+   position:absolute relativa al splash.
+───────────────────────────────────────────────────────────── */
+
+#snow-splash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;  /* detrás del splash-content (z-index natural) */
+}
+
+/* Mensaje navideño en el splash */
+.xmas-splash-msg {
+    margin-top: 1.8rem;
+    margin-bottom: -1rem;   /* compensa el gap antes del botón */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    animation: splashContentIn 1.2s ease-out forwards;
+}
+
+.xmas-splash-msg .xmas-tag {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #c0392b;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.xmas-splash-msg .xmas-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   4. COPO DE NIEVE — elemento individual (todas las capas)
+───────────────────────────────────────────────────────────── */
+
+.snowflake {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow:
+        0 0 4px rgba(255, 255, 255, 0.75),
+        0 0 9px rgba(255, 255, 255, 0.25);
+    animation: snowfall linear infinite;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   5. ANIMACIÓN DE CAÍDA
+───────────────────────────────────────────────────────────── */
+
+@keyframes snowfall {
+    0%   { transform: translateY(-10vh) translateX(0px);   opacity: 0;   }
+    8%   { opacity: 1; }
+    50%  { transform: translateY(50vh)  translateX(12px);               }
+    92%  { opacity: 0.75; }
+    100% { transform: translateY(110vh) translateX(-8px);  opacity: 0;   }
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   6. TARJETAS (.app-card) — estilo navideño elegante
+   ✔ Borde superior rojo sólido (presencia inmediata)
+   ✔ Sombra rojo suave
+   ✔ Sin ❄ emoji (eliminado)
+   ✔ Tamaño, layout y funcionalidad intactos
+───────────────────────────────────────────────────────────── */
+
+.app-card {
+    border-top:   3px solid rgba(200, 40, 40, 0.65) !important;
+    border-color: rgba(200, 40, 40, 0.20) !important;  /* lados y base */
+    box-shadow:
+        0 2px 0   rgba(200, 40, 40, 0.20),
+        0 4px 14px rgba(200, 40, 40, 0.08) !important;
+    transition:
+        transform    0.1s ease-out,
+        box-shadow   0.25s ease-out,
+        border-color 0.25s ease-out !important;
+}
+
+.app-card:hover {
+    border-top-color: rgba(180, 30, 30, 0.90) !important;
+    box-shadow:
+        0 2px 0   rgba(180, 30, 30, 0.40),
+        0 10px 28px rgba(180, 30, 30, 0.18) !important;
+}
+
+/* Elimina el ❄ emoji anterior (si el CSS v1 lo dejó) */
+.app-card::before {
+    content: none !important;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   7. BOTONES NAVIDEÑOS — acento rojo sutil
+   Solo category-btn.active y news-sidebar-btn cambian;
+   el resto de botones mantiene su estilo corporativo.
+───────────────────────────────────────────────────────────── */
+
+/* Botón de categoría activo → rojo navideño */
+.category-btn.active {
+    background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%) !important;
+    box-shadow: 0 6px 18px rgba(192, 57, 43, 0.30) !important;
+    color: #ffffff !important;
+}
+
+/* Botón lateral "Noticias" → toque rojo en hover */
+.news-sidebar-btn:hover {
+    background: #b71c1c !important;
+    box-shadow: -4px 0 20px rgba(183, 28, 28, 0.35) !important;
+}
+
+/* Botón "Empezar" del splash → gradiente navideño */
+.btn-start {
+    background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 50%, #c0392b 100%) !important;
+    box-shadow: 0 10px 28px rgba(183, 28, 28, 0.30) !important;
+    animation: splashBtnFloat 3s ease-in-out infinite,
+               xmasBtnGlow    2.5s ease-in-out infinite alternate !important;
+}
+
+.btn-start:hover {
+    background: linear-gradient(135deg, #c0392b 0%, #e53935 100%) !important;
+    box-shadow: 0 16px 36px rgba(211, 47, 47, 0.45) !important;
+}
+
+@keyframes xmasBtnGlow {
+    from { box-shadow: 0 8px 22px rgba(183, 28, 28, 0.25); }
+    to   { box-shadow: 0 12px 32px rgba(211, 47, 47, 0.50); }
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   8. HEADER NAVIDEÑO
+   Solo una línea decorativa roja muy sutil en la base.
+───────────────────────────────────────────────────────────── */
+
+.header {
+    border-bottom: 2px solid rgba(200, 40, 40, 0.12) !important;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   9. FOOTER NAVIDEÑO
+   Línea superior y texto de copyright con acento rojo.
+───────────────────────────────────────────────────────────── */
+
+.footer {
+    border-top-color: rgba(200, 40, 40, 0.15) !important;
+}

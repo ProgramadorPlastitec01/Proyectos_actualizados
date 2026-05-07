@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=2.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
 </head>
 
 <body class="splash-active">
@@ -24,7 +25,7 @@
                 <img src="assets/icon_pastitec.png" alt="Pastitec Logo">
             </div>
             <div class="splash-title">
-                <h1>Portal<span>Pastitec</span></h1>
+                <h1>Portal<span>Plastitec</span></h1>
                 <p>Ecosistema Digital</p>
             </div>
             <button id="btnStart" class="btn-start">
@@ -46,7 +47,7 @@
                     <img src="assets/icon_pastitec.png" alt="Pastitec Logo" class="brand-icon">
                 </div>
                 <div class="logo-text">
-                    <h1>Portal<span>Pastitec</span></h1>
+                    <h1>Portal<span>Plastitec</span></h1>
                     <p>Ecosistema Digital</p>
                 </div>
             </div>
@@ -55,6 +56,7 @@
             <nav class="primary-nav">
                 <button class="nav-btn active" data-view="apps"><i class="fas fa-th-large"></i> Aplicaciones</button>
                 <button class="nav-btn" data-view="desarrollo"><i class="fas fa-flask"></i> Desarrollo</button>
+                <button class="nav-btn" data-view="historico"><i class="fas fa-history"></i> Historico</button>
             </nav>
 
 
@@ -68,7 +70,7 @@
                     </div>
 
                     <div class="user-dropdown" id="userDropdown">
-                        <a href="http://172.16.2.117:8084/Herramental/Consulta_catologo?opc=1&idF=0&txt_bus="
+                        <a href="http://172.16.2.117:8080/Herramental/Consulta_catologo?opc=1&idF=0&txt_bus="
                             class="dropdown-item">
                             <i class="fas fa-search"></i> Catálogo de Defectos
                         </a>
@@ -132,7 +134,7 @@
                     <div class="card-content">
                         <h3>HERRAMENTAL</h3>
                     </div>
-                    <div class="card-footer"><a href="http://172.16.2.117:8084/Herramental/index.jsp"
+                    <div class="card-footer"><a href="http://172.16.2.117:8080/Herramental/index.jsp"
                             class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
                     </div>
                 </div>
@@ -170,7 +172,7 @@
                     <div class="card-content">
                         <h3>METROLOGIA</h3>
                     </div>
-                    <div class="card-footer"><a href="http://172.16.2.117:8084/PVM/" class="app-link">Abrir <i
+                    <div class="card-footer"><a href="http://172.16.2.117:8080/PVM/" class="app-link">Abrir <i
                                 class="fas fa-chevron-right"></i></a>
                     </div>
                 </div>
@@ -180,7 +182,7 @@
                     <div class="card-content">
                         <h3>SOLICITUDES PROYECTOS</h3>
                     </div>
-                    <div class="card-footer"><a href="http://172.16.2.117:8084/SolicitudesProyectos/"
+                    <div class="card-footer"><a href="http://172.16.2.117:8080/SolicitudesProyectos/"
                             class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
                     </div>
                 </div>
@@ -348,7 +350,7 @@
                     <div class="card-content">
                         <h3>REGISTRO PESAJE</h3>
                     </div>
-                    <div class="card-footer"><a href="http://172.16.2.117:8084/Registro_pesaje/" class="app-link">Abrir
+                    <div class="card-footer"><a href="http://172.16.2.117:8080/Registro_pesaje/" class="app-link">Abrir
                             <i class="fas fa-chevron-right"></i></a>
                     </div>
                 </div>
@@ -358,7 +360,7 @@
                     <div class="card-content">
                         <h3>SISTEMA DE TUBO</h3>
                     </div>
-                    <div class="card-footer"><a href="http://172.16.2.117:8084/Sistema_Tubo/" class="app-link">Abrir <i
+                    <div class="card-footer"><a href="http://172.16.2.117:8080/Sistema_Tubo/" class="app-link">Abrir <i
                                 class="fas fa-chevron-right"></i></a>
                     </div>
                 </div>
@@ -422,14 +424,14 @@
                             class="app-link">Abrir <i class="fas fa-chevron-right"></i></a>
                     </div>
                 </div>
-                <div class="app-card" data-category="otros" data-title="INFOTRACK">
-                    <div class="card-icon"><img src="assets/Logos/Infotrack.png" alt="INFOTRACK Logo" class="app-logo">
+                <div class="app-card" data-category="otros" data-title="NEXUS">
+                    <div class="card-icon"><img src="assets/Logos/Nexus.png" alt="NEXUS Logo" class="app-logo">
                     </div>
                     <div class="card-content">
-                        <h3>INFOTRACK</h3>
+                        <h3>NEXUS</h3>
                     </div>
-                    <div class="card-footer"><a href="http://172.16.2.115:8081/Login.aspx" class="app-link">Abrir <i
-                                class="fas fa-chevron-right"></i></a>
+                    <div class="card-footer"><a href="http://172.16.2.111:8080/AppTI/index.jsp" class="app-link">Abrir
+                            <i class="fas fa-chevron-right"></i></a>
                     </div>
                 </div>
                 <div class="app-card" data-category="otros" data-title="SAGRILAFT">
@@ -452,27 +454,6 @@
                                 class="fas fa-chevron-right"></i></a>
                     </div>
                 </div>
-
-                <!-- Desarrollo en proceso -->
-                <div class="app-card" data-category="desarrollo" data-title="COA">
-                    <span class="dev-badge">Beta</span>
-                    <div class="card-icon"><i class="fas fa-question" title="Logo no disponible"></i></div>
-                    <div class="card-content">
-                        <h3>COA</h3>
-                    </div>
-                    <div class="card-footer"><a href="http://172.16.2.117:8084/COA/index.jsp" class="app-link">Probar
-                            Beta <i class="fas fa-chevron-right"></i></a></div>
-                </div>
-                <div class="app-card" data-category="desarrollo" data-title="SST">
-                    <span class="dev-badge">Beta</span>
-                    <div class="card-icon"><i class="fas fa-file"></i></div>
-                    <div class="card-content">
-                        <h3>SST</h3>
-                    </div>
-                    <div class="card-footer"><a href="http://172.16.1.156/accounts/login/" class="app-link">Probar Beta
-                            <i class="fas fa-chevron-right"></i></a></div>
-                </div>
-
                 <!-- Correo -->
                 <div class="app-card" data-category="correo" data-title="ZOHO MAIL">
                     <div class="card-icon"><img src="assets/Logos/Zho2.png" alt="ZHO MAIL Logo" class="app-logo"></div>
@@ -520,6 +501,94 @@
                         </a>
                     </div>
                 </div>
+
+                <!-- Desarrollo en proceso -->
+                <div class="app-card" data-category="desarrollo" data-title="COA">
+                    <span class="dev-badge">Beta</span>
+                    <div class="card-icon"><i class="fas fa-question" title="Logo no disponible"></i></div>
+                    <div class="card-content">
+                        <h3>COA</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.2.117:8080/COA/index.jsp" class="app-link">Probar
+                            Beta <i class="fas fa-chevron-right"></i></a></div>
+                </div>
+                <div class="app-card" data-category="desarrollo" data-title="SST">
+                    <span class="dev-badge">Beta</span>
+                    <div class="card-icon"><i class="fas fa-file"></i></div>
+                    <div class="card-content">
+                        <h3>SST</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.1.240/accounts/login/" class="app-link">Probar Beta
+                            <i class="fas fa-chevron-right"></i></a></div>
+                </div>
+                <div class="app-card" data-category="desarrollo" data-title="SST">
+                    <span class="dev-badge">Beta</span>
+                    <div class="card-icon"><i class="fas fa-file"></i></div>
+                    <div class="card-content">
+                        <h3>SAGRILAFT</h3>
+                    </div>
+                    <div class="card-footer"><a href="http://172.16.1.161:8084/SAGRILAFT/" class="app-link">Probar Beta
+                            <i class="fas fa-chevron-right"></i></a></div>
+                </div>
+
+                <!-- HISTORICO -->
+                <div class="app-card" data-category="historico" data-title="Registros lab">
+                    <span class="dev-badge">Historico</span>
+                    <div class="card-icon"><img src="assets/Logos/Registros_lab.png" alt="REGISTROS LAB Logo"
+                            class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>Registros lab <br><span style="color: #40a38d;">2022-2024</span></h3>                        
+                    </div>
+                    
+                    <div class="card-footer">
+                        <a href="#" class="app-link">Abrir<i class="fas fa-chevron-right"></i></a>
+                    </div>
+                    <div><span></span></div>                    
+                </div>
+
+                <div class="app-card" data-category="historico" data-title="Control Grafado">
+                    <span class="dev-badge">Historico</span>
+                    <div class="card-icon"><img src="assets/Logos/Control_grafado.png" alt="Control grafado Logo"
+                            class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>Control Grafado <br> <span style="color: #40a38d;">2020-2024</span></h3>                        
+                    </div>
+                    
+                    <div class="card-footer">
+                        <a href="#" class="app-link">Abrir<i class="fas fa-chevron-right"></i></a>
+                    </div>
+                    <div><span></span></div>                    
+                </div>
+
+                <div class="app-card" data-category="historico" data-title="Inspeccion manga">
+                    <span class="dev-badge">Historico</span>
+                    <div class="card-icon"><img src="assets/Logos/Inspeccion_manga.png" alt="Inspeccion manga Logo"
+                            class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>Inspección Manga <br> <span style="color: #40a38d;">2020-2024</span></h3>                        
+                    </div>
+                    
+                    <div class="card-footer">
+                        <a href="#" class="app-link">Abrir<i class="fas fa-chevron-right"></i></a>
+                    </div>
+                    <div><span></span></div>                    
+                </div>
+
+                <div class="app-card" data-category="historico" data-title="Bitacora Calidad">
+                    <span class="dev-badge">Historico</span>
+                    <div class="card-icon"><img src="assets/Logos/Bitacora_calidad.png" alt="Bitacora Calidad Logo"
+                            class="app-logo"></div>
+                    <div class="card-content">
+                        <h3>Bitacora Calidad <br> <span style="color: #40a38d;">2020-2024</span></h3>                        
+                    </div>
+                    
+                    <div class="card-footer">
+                        <a href="#" class="app-link">Abrir<i class="fas fa-chevron-right"></i></a>
+                    </div>
+                    <div><span></span></div>                    
+                </div>
+
+
             </div>
         </main>
 
@@ -582,11 +651,11 @@
                 <h2 id="modalTitle"></h2>
             </div>
             <div class="modal-body">
+                <p id="modalBodyText" style="margin-bottom: 20px;"></p>
+                <div id="modalLinksContainer"
+                    style="margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;"></div>
                 <div id="modalMediaContainer" class="modal-media-container"
                     style="display: flex; flex-direction: column; gap: 10px; align-items: center;"></div>
-                <p id="modalBodyText" style="margin-top: 15px;"></p>
-                <div id="modalLinksContainer"
-                    style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;"></div>
             </div>
             <div class="modal-footer">
                 <button class="btn-close-modal">Cerrar</button>
@@ -638,12 +707,16 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Adjuntar Links</label>
-                    <div style="display:flex; gap:10px;">
-                        <input type="url" id="newsLinkInput" placeholder="https://ejemplo.com"
-                            style="flex:1; padding: 10px; border-radius:8px; border: 1px solid var(--card-border);">
-                        <button type="button" id="btnAddLink" class="admin-btn"
-                            style="border-radius: 8px;">Agregar</button>
+                    <label>Adjuntar Links (Nombre y URL)</label>
+                    <div style="display:flex; gap:10px; flex-direction: column;">
+                        <input type="text" id="newsLinkText" placeholder="Texto descriptivo (Ej: Ver documento)"
+                            style="padding: 10px; border-radius:8px; border: 1px solid var(--card-border);">
+                        <div style="display:flex; gap:10px;">
+                            <input type="url" id="newsLinkInput" placeholder="https://ejemplo.com"
+                                style="flex:1; padding: 10px; border-radius:8px; border: 1px solid var(--card-border);">
+                            <button type="button" id="btnAddLink" class="admin-btn"
+                                style="border-radius: 8px;">Agregar</button>
+                        </div>
                     </div>
                     <div id="linksPreviewContainer"
                         style="display: flex; flex-direction: column; gap: 5px; margin-top: 10px;"></div>
@@ -678,6 +751,18 @@
     </div>
 
     <script src="scripts.js"></script>
+
+    <!-- ══════════════════════════════════════════════════
+         MODO NAVIDAD — Descomentar para activar
+         Comentar para desactivar (el portal queda intacto)
+         ══════════════════════════════════════════════════ -->
+    <!-- <script src="scripts/scripts-navidad.js"></script> -->
+
+    <!-- ══════════════════════════════════════════════════
+         MODO HALLOWEEN — Descomentar para activar
+         Comentar para desactivar (el portal queda intacto)
+         ══════════════════════════════════════════════════ -->
+    <!-- <script src="scripts/scripts-halloween.js"></script> -->
 
 </body>
 

@@ -1,0 +1,264 @@
+/*
+ * ============================================================
+ *  MODO HALLOWEEN — Portal Pastitec
+ *  Archivo : css/styles-halloween.css
+ *
+ *  Activar  → descomentar en index.html
+ *  Desact.  → comentar   en index.html
+ *
+ *  ⚠ Completamente independiente de styles.css.
+ *     Sin murciélagos. Sin caricaturas.
+ *     Atmósfera elegante: overlay oscuro + niebla + partículas.
+ * ============================================================
+ */
+
+
+/* ─────────────────────────────────────────────────────────────
+   1. OVERLAY OSCURO
+   Oscurece ligeramente el fondo blanco/claro del portal.
+   pointer-events:none → nunca bloquea clics.
+───────────────────────────────────────────────────────────── */
+
+#halloween-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.15);
+    pointer-events: none;
+    z-index: 2;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   2. EFECTO DE NIEBLA (FOG)
+   Capas de gradiente morado-transparente que se deslizan
+   horizontalmente muy despacio (40–90 s de ciclo).
+   filter:blur las hace etéreas sin imágenes.
+───────────────────────────────────────────────────────────── */
+
+#halloween-fog {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 42%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 3;
+}
+
+/* Cada franja es un gradiente independiente con su propio
+   ciclo y posición vertical para crear profundidad. */
+.fog-strip {
+    position: absolute;
+    left: -100%;
+    width: 300%;     /* tres veces el ancho para que el loop sea invisible */
+    border-radius: 50%;
+    filter: blur(28px);
+    animation: hwFogMove linear infinite;
+}
+
+.fog-strip:nth-child(1) {
+    height: 55%;
+    top: 0%;
+    background: radial-gradient(ellipse 60% 100% at 50% 50%,
+        rgba(140, 80, 200, 0.07) 0%, transparent 70%);
+    animation-duration: 55s;
+    animation-delay: 0s;
+}
+
+.fog-strip:nth-child(2) {
+    height: 50%;
+    top: 30%;
+    background: radial-gradient(ellipse 60% 100% at 50% 50%,
+        rgba(100, 50, 160, 0.06) 0%, transparent 70%);
+    animation-duration: 72s;
+    animation-delay: -22s;
+    opacity: 0.8;
+}
+
+.fog-strip:nth-child(3) {
+    height: 40%;
+    top: 60%;
+    background: radial-gradient(ellipse 60% 100% at 50% 50%,
+        rgba(80, 30, 140, 0.05) 0%, transparent 70%);
+    animation-duration: 44s;
+    animation-delay: -38s;
+    opacity: 0.6;
+}
+
+@keyframes hwFogMove {
+    0%   { transform: translateX(0%);       }
+    100% { transform: translateX(33.333%);  }   /* una tercera parte = loop suave */
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   3. CAPAS DE PARTÍCULAS CIRCULARES
+   Partículas tipo "polvo" — sin emojis, sin imágenes.
+───────────────────────────────────────────────────────────── */
+
+#halloween-particles-back,
+#halloween-particles-front {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+#halloween-particles-back  { z-index: 1;  }    /* detrás del contenido      */
+#halloween-particles-front { z-index: 50; }    /* delante; header=100       */
+
+
+/* Partículas dentro del splash (z-index:9999) */
+#halloween-splash-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   4. PARTÍCULA INDIVIDUAL
+   El color se asigna por JS (naranja o morado).
+   La clase solo define estructura y animación.
+───────────────────────────────────────────────────────────── */
+
+.hw-particle {
+    position: absolute;
+    top: -10px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: hwParticleDrift linear infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes hwParticleDrift {
+    0%   { transform: translateY(-5vh)   translateX(0px);   opacity: 0;    }
+    8%   { opacity: 1; }
+    28%  { transform: translateY(26vh)   translateX(7px);                  }
+    55%  { transform: translateY(55vh)   translateX(-6px);                 }
+    88%  { opacity: 0.6; }
+    100% { transform: translateY(112vh)  translateX(4px);   opacity: 0;    }
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   5. TARJETAS (.app-card)
+   Borde superior naranja sólido + sombra oscura suave.
+   No altera tamaño, layout ni funcionalidad.
+───────────────────────────────────────────────────────────── */
+
+.app-card {
+    border-top:   3px solid rgba(255, 152, 0, 0.80) !important;
+    border-color: rgba(255, 152, 0, 0.18) !important;
+    box-shadow:
+        0 3px 0   rgba(255, 152, 0, 0.28),
+        0 4px 16px rgba(0, 0, 0, 0.12) !important;
+    transition:
+        transform    0.10s ease-out,
+        box-shadow   0.25s ease-out,
+        border-color 0.25s ease-out !important;
+}
+
+.app-card:hover {
+    border-top-color: rgba(255, 130, 0, 1.00) !important;
+    box-shadow:
+        0 3px 0    rgba(255, 152, 0, 0.55),
+        0 12px 28px rgba(0, 0, 0, 0.16),
+        0  0  24px  rgba(255, 152, 0, 0.09) !important;
+}
+
+/* Limpia restos de decoraciones de modos anteriores */
+.app-card::before {
+    content: none !important;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   6. BOTONES HALLOWEEN
+   Solo el botón de categoría activo, el sidebar y el splash
+   reciben acento naranja oscuro. El resto permanece intacto.
+───────────────────────────────────────────────────────────── */
+
+.category-btn.active {
+    background: linear-gradient(135deg, #e65100 0%, #ff9800 100%) !important;
+    box-shadow: 0 6px 18px rgba(230, 81, 0, 0.32) !important;
+    color: #ffffff !important;
+}
+
+.news-sidebar-btn:hover {
+    background: #4a148c !important;
+    box-shadow: -4px 0 20px rgba(74, 20, 140, 0.40) !important;
+}
+
+.btn-start {
+    background: linear-gradient(135deg, #bf360c 0%, #e65100 50%, #ff9800 100%) !important;
+    box-shadow: 0 10px 28px rgba(191, 54, 12, 0.35) !important;
+    animation:
+        splashBtnFloat 3s   ease-in-out infinite,
+        hwBtnPulse     2.5s ease-in-out infinite alternate !important;
+}
+
+.btn-start:hover {
+    background: linear-gradient(135deg, #e65100 0%, #ff9800 100%) !important;
+    box-shadow: 0 16px 36px rgba(255, 152, 0, 0.45) !important;
+}
+
+@keyframes hwBtnPulse {
+    from { box-shadow: 0 8px 22px rgba(191, 54, 12, 0.30); }
+    to   { box-shadow: 0 14px 34px rgba(255, 152, 0, 0.55); }
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   7. HEADER / FOOTER — acento naranja muy sutil
+───────────────────────────────────────────────────────────── */
+
+.header {
+    border-bottom: 2px solid rgba(255, 152, 0, 0.15) !important;
+}
+
+.footer {
+    border-top-color: rgba(255, 152, 0, 0.15) !important;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   8. MENSAJE EN EL SPLASH SCREEN
+───────────────────────────────────────────────────────────── */
+
+.halloween-splash-msg {
+    margin-top: 1.8rem;
+    margin-bottom: -1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    animation: splashContentIn 1.2s ease-out forwards;
+}
+
+.halloween-splash-msg .hw-tag {
+    font-size: 0.90rem;
+    font-weight: 700;
+    color: #e65100;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.halloween-splash-msg .hw-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}

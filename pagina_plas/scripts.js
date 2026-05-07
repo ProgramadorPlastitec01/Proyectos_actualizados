@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
             splashScreen.classList.add('splash-hidden');
             document.body.classList.remove('splash-active');
             sessionStorage.setItem('portal_splash_shown', 'true');
-            
+
             // Wait for fade out animation
             setTimeout(() => {
                 splashScreen.style.display = 'none';
@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     splashScreen._animationFrame = null;
                 }
             }, 800);
-            
+
             // Kickstart the inactivity timer again
             if (typeof resetInactivityTimer === 'function') resetInactivityTimer();
         });
@@ -84,8 +84,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const initParticles = () => {
             particles = [];
-            // Densidad aumentada en 10% adicional (menor dividendo = mayor número)
-            const numberOfParticles = (canvas.width * canvas.height) / 11700;
+            // Reducida la densidad de partículas para evitar lag en dispositivos menos potentes
+            const numberOfParticles = (canvas.width * canvas.height) / 25000;
             for (let i = 0; i < numberOfParticles; i++) {
                 particles.push(new Particle());
             }
@@ -108,12 +108,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 initCanvas();
             }
         });
-        
+
         splashScreen.addEventListener('mousemove', (e) => {
             mouse.x = e.x;
             mouse.y = e.y;
         });
-        
+
         splashScreen.addEventListener('mouseleave', () => {
             mouse.x = null;
             mouse.y = null;
@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 splashScreen._animationFrame = null;
             }
             // Forzar reinicio de lienzo y regenerar punticos cada vez que aparece
-            initCanvas(); 
+            initCanvas();
             animateParticles();
         };
     }
@@ -170,20 +170,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentCategory = 'all';
     let currentSearchTerm = '';
-    
+
     // Removed Favorites Management
 
     const filterGrid = () => {
-        // Optimize: Use cached appCards if possible, or query only once
-        const allCards = document.querySelectorAll('.app-card');
-        
-        // Use a document fragment or hidden state to minimize reflows
-        allCards.forEach(card => {
+        // Reuse cached appCards (captured at line ~167) to avoid repeated DOM queries
+        appCards.forEach(card => {
             const title = (card.getAttribute('data-title') || '').toLowerCase();
             const category = card.getAttribute('data-category') || '';
 
             // 1. Filter by Primary View
-            let matchesView = (currentView === 'apps') ? (category !== 'desarrollo') : (category === currentView);
+            let matchesView = (currentView === 'apps') ? (category !== 'desarrollo' && category !== 'historico') : (category === currentView);
 
             // 2. Filter by Search
             const matchesSearch = title.includes(currentSearchTerm);
@@ -199,9 +196,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 card.classList.add('hidden-element');
             }
         });
-        
-        // Trigger reveal check immediately after filtering
-        if (typeof initRevealAnimation === 'function') initRevealAnimation();
+
+        // Refresh reveal animation for newly visible cards (uses singleton observer)
+        // Reveal animation disabled for maximum UI smoothness
+        // if (typeof initRevealAnimation === 'function') initRevealAnimation();
     };
 
     // --- EXECUTE INITIAL SYNC IMMEDIATELY ---
@@ -211,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentView = activeNavBtnInit.getAttribute('data-view') || 'apps';
             if (categoryNav) categoryNav.style.display = currentView === 'apps' ? 'flex' : 'none';
             if (currentView === 'desarrollo') document.body.classList.add('lab-mode-active');
+            if (currentView === 'historico') document.body.classList.add('hist-mode-active');
         }
         filterGrid();
     } catch (e) {
@@ -230,13 +229,13 @@ document.addEventListener('DOMContentLoaded', () => {
             currentCategory = 'all';
             currentSearchTerm = '';
             if (searchInput) searchInput.value = '';
-            
+
             // Sync category buttons state
             categoryBtns.forEach(cb => {
                 cb.classList.remove('active');
                 if (cb.getAttribute('data-category') === 'all') cb.classList.add('active');
             });
-            
+
             // Restore normal greeting header
             updateGreeting();
 
@@ -246,8 +245,13 @@ document.addEventListener('DOMContentLoaded', () => {
             // Toggle "Lab Mode" styling for development
             if (currentView === 'desarrollo') {
                 document.body.classList.add('lab-mode-active');
+                document.body.classList.remove('hist-mode-active');
+            } else if (currentView === 'historico') {
+                document.body.classList.add('hist-mode-active');
+                document.body.classList.remove('lab-mode-active');                
             } else {
                 document.body.classList.remove('lab-mode-active');
+                document.body.classList.remove('hist-mode-active');
             }
 
 
@@ -286,55 +290,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let mouseX = 0, mouseY = 0;
         let currentX = 0, currentY = 0;
+        let isMoving = false;
 
         document.addEventListener('mousemove', (e) => {
             mouseX = (e.clientX / window.innerWidth - 0.5) * 40;
             mouseY = (e.clientY / window.innerHeight - 0.5) * 40;
+            isMoving = true;
         }, { passive: true });
 
         const animate = () => {
-            // Smooth interpolation
-            currentX += (mouseX - currentX) * 0.08;
-            currentY += (mouseY - currentY) * 0.08;
+            // Only compute LERP when there is actual mouse movement or residual motion
+            if (isMoving || Math.abs(mouseX - currentX) > 0.05 || Math.abs(mouseY - currentY) > 0.05) {
+                currentX += (mouseX - currentX) * 0.08;
+                currentY += (mouseY - currentY) * 0.08;
 
-            // Only update if movement is significant to reduce paint overhead
-            if (Math.abs(mouseX - currentX) > 0.01 || Math.abs(mouseY - currentY) > 0.01) {
                 bgBlobs.forEach((blob, index) => {
-                    const depth = (index + 1) * 0.5;
+                    const depth = (index + 1) * 0.35; // Reduced depth for subtle effect
                     blob.style.transform = `translate3d(${currentX * depth}px, ${currentY * depth}px, 0)`;
                 });
+
+                isMoving = false;
             }
 
             requestAnimationFrame(animate);
         };
-        
+
         requestAnimationFrame(animate);
     };
-    
-    initAmbientParallax();
 
-    // 3.1 Reveal Animation on Scroll (Optimized)
+    // Parallax disabled for maximum performance - prioritizing speed over style
+    // initAmbientParallax();
+
+    // Reveal Animation removed for better scroll performance - priority: optimization over style
+    /*
+    let _revealObserver = null;
+    ...
+    */
     const initRevealAnimation = () => {
-        const revealElements = document.querySelectorAll('.app-card:not(.hidden-element), .welcome-section, .compact-news-card');
-        
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    // Use requestAnimationFrame for smoother class addition
-                    requestAnimationFrame(() => {
-                        entry.target.classList.add('reveal-active');
-                    });
-                }
-            });
-        }, { threshold: 0.05, rootMargin: '0px 0px 50px 0px' });
-
-        revealElements.forEach(el => {
-            if (!el.classList.contains('reveal-element')) el.classList.add('reveal-element');
-            observer.observe(el);
-        });
+        // Obsolete - All elements are now visible by default in CSS
     };
-
-    initRevealAnimation();
 
     // 4. Modal Management (News)
     const newsModal = document.getElementById('newsModal');
@@ -390,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const h = 800;
                     const left = (window.screen.width / 2) - (w / 2);
                     const top = (window.screen.height / 2) - (h / 2);
-                    
+
                     window.open(link.href, 'AppWindow_' + appName.replace(/\s+/g, ''), `width=${w},height=${h},top=${top},left=${left},resizable=yes,scrollbars=yes,status=yes`);
                 }
             }
@@ -450,10 +444,10 @@ document.addEventListener('DOMContentLoaded', () => {
             isAuthorized = true;
             secretCodeModal.classList.remove('active');
             btnCreateNewsSidebar.style.display = 'flex';
-            
+
             // Show admin buttons on existing cards
             document.querySelectorAll('.admin-actions-compact').forEach(el => el.style.display = 'flex');
-            
+
             console.log("Admin Access Granted");
         } else {
             secretErrorMessage.style.display = 'block';
@@ -472,9 +466,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Unseen News Logic ---
     const newsBadge = document.getElementById('newsBadge');
-    
+
     const getSeenNews = () => JSON.parse(localStorage.getItem('noticiasVistas') || '[]');
-    
+
     const markNewsAsSeen = (id) => {
         const seen = getSeenNews();
         if (!seen.includes(id)) {
@@ -484,16 +478,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const checkNewNews = () => {
+    const checkNewNews = (serverNewsIds = []) => {
         const seen = getSeenNews();
-        let allNewsIds = [];
-        
-        // Dynamic news
-        const savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
-        savedNews.forEach(n => allNewsIds.push(n.id.toString()));
-        
-        // Static news (hardcoded ID)
-        allNewsIds.push('static_welcome_2026');
+
+        // Build the list of valid news IDs from server data + static ones
+        // Removed dead reference to localStorage 'portal_news' (news now lives on server)
+        const allNewsIds = [...serverNewsIds.map(id => id.toString()), 'static_welcome_2026'];
+
+        // Clean up stale IDs from localStorage (from deleted news) to prevent unbounded growth
+        if (serverNewsIds.length > 0) {
+            const cleanedSeen = seen.filter(id => allNewsIds.includes(id));
+            if (cleanedSeen.length !== seen.length) {
+                localStorage.setItem('noticiasVistas', JSON.stringify(cleanedSeen));
+            }
+        }
 
         const hasUnseen = allNewsIds.some(id => !seen.includes(id));
         if (newsBadge) {
@@ -540,7 +538,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             reader.readAsDataURL(file);
         });
-        
+
         // Reset input to allow re-selecting same file if needed
         e.target.value = '';
     });
@@ -548,7 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderMediaPreview = (item) => {
         const div = document.createElement('div');
         div.style.cssText = 'position:relative; width:60px; height:60px; border-radius:8px; overflow:hidden; border:1px solid #ddd;';
-        
+
         let el;
         if (item.type.startsWith('image')) {
             el = document.createElement('img');
@@ -561,7 +559,7 @@ document.addEventListener('DOMContentLoaded', () => {
         el.style.width = '100%';
         el.style.height = '100%';
         el.style.objectFit = 'cover';
-        
+
         const remove = document.createElement('button');
         remove.innerHTML = '×';
         remove.style.cssText = 'position:absolute; top:0; right:0; background:rgba(255,0,0,0.7); color:white; border:none; cursor:pointer; width:18px; height:18px; font-size:12px; display:flex; align-items:center; justify-content:center;';
@@ -575,92 +573,109 @@ document.addEventListener('DOMContentLoaded', () => {
         div.appendChild(remove);
         mediaPreviewContainer.appendChild(div);
     };
-
     // Link Handling
+    const newsLinkText = document.getElementById('newsLinkText');
     btnAddLink.addEventListener('click', () => {
         const url = newsLinkInput.value.trim();
-        if (url && !attachedLinks.includes(url)) {
-            attachedLinks.push(url);
-            renderLinkPreview(url);
-            newsLinkInput.value = '';
+        const text = newsLinkText.value.trim() || url; // Fallback to URL if text is empty
+
+        if (url) {
+            const linkObj = { url, text };
+            // Check if URL is already attached
+            const exists = attachedLinks.some(l => (typeof l === 'string' ? l : l.url) === url);
+
+            if (!exists) {
+                attachedLinks.push(linkObj);
+                renderLinkPreview(linkObj);
+                newsLinkInput.value = '';
+                newsLinkText.value = '';
+            }
         }
     });
 
-    const renderLinkPreview = (url) => {
+    const renderLinkPreview = (linkItem) => {
+        const url = typeof linkItem === 'string' ? linkItem : linkItem.url;
+        const text = typeof linkItem === 'string' ? linkItem : linkItem.text;
+
         const div = document.createElement('div');
         div.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.05); padding:5px 10px; border-radius:6px; font-size:0.8rem;';
-        div.innerHTML = `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px;">${url}</span>`;
-        
+        div.innerHTML = `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px;">${text}</span>`;
+
         const remove = document.createElement('button');
         remove.innerHTML = '<i class="fas fa-trash"></i>';
         remove.style.cssText = 'background:none; border:none; color:#e74c3c; cursor:pointer; font-size:0.8rem;';
         remove.onclick = (e) => {
             e.preventDefault();
-            attachedLinks = attachedLinks.filter(l => l !== url);
+            attachedLinks = attachedLinks.filter(l => (typeof l === 'string' ? l : l.url) !== url);
             div.remove();
         };
-        
+
         div.appendChild(remove);
         linksPreviewContainer.appendChild(div);
     };
 
     // Save News
-    formNews.addEventListener('submit', (e) => {
+    formNews.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+
         const newsId = document.getElementById('newsId').value;
+        const title = document.getElementById('newsTitle').value;
         const content = document.getElementById('newsContent').value;
         const summary = content.length > 90 ? content.substring(0, 87) + '...' : content;
-        
-        const newsData = {
+        const icon = document.getElementById('newsIcon').value;
+        const date = document.getElementById('newsDate').value;
+
+        const newNews = {
             id: newsId ? parseInt(newsId) : Date.now(),
-            title: document.getElementById('newsTitle').value,
+            title: title,
             summary: summary,
             content: content,
-            date: document.getElementById('newsDate').value,
-            icon: document.getElementById('newsIcon').value,
+            date: date,
+            icon: icon,
             mediaList: attachedMedia,
             links: attachedLinks
         };
 
-        let savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
-        
-        if (newsId) {
-            // Edit mode
-            const index = savedNews.findIndex(n => n.id === newsData.id);
-            if (index > -1) savedNews[index] = newsData;
-            
-            // Update UI: Find existing card and replace it
-            const oldCard = document.querySelector(`.compact-news-card[data-id="${newsId}"]`);
-            if (oldCard) oldCard.remove();
-        } else {
-            // New mode
-            savedNews.push(newsData);
-        }
-        
-        localStorage.setItem('portal_news', JSON.stringify(savedNews));
+        let savedNews = await getGlobalNews();
 
-        createNewsCard(newsData);
-        checkNewNews(); // Update indicator for new news
-        createNewsModal.classList.remove('active');
-        newsSidebar.classList.add('active');
+        if (newsId) {
+            // Edit
+            const index = savedNews.findIndex(n => n.id === parseInt(newsId));
+            if (index !== -1) savedNews[index] = newNews;
+        } else {
+            // Create
+            savedNews.push(newNews);
+        }
+
+        const success = await saveNewsToServer(savedNews);
+        if (success) {
+            createNewsModal.classList.remove('active');
+            formNews.reset();
+            attachedMedia = [];
+            attachedLinks = [];
+            mediaPreviewContainer.innerHTML = '';
+            linksPreviewContainer.innerHTML = '';
+
+            loadSavedNews(); // Reload to show changes
+            newsSidebar.classList.add('active');
+        }
     });
 
     // 6. Sidebar Logic
     const btnOpenNewsSidebar = document.getElementById('btnOpenNewsSidebar');
     const btnCloseNewsSidebar = document.getElementById('btnCloseNewsSidebar');
     const newsSidebar = document.getElementById('newsSidebar');
-    
+
     if (btnOpenNewsSidebar && newsSidebar) {
         const newsSidebarOverlay = document.getElementById('newsSidebarOverlay');
-        
+
         window.closeNewsSidebar = () => {
             newsSidebar.classList.remove('active');
             if (newsSidebarOverlay) newsSidebarOverlay.classList.remove('active');
         };
 
         btnOpenNewsSidebar.addEventListener('click', (e) => {
-            e.stopPropagation(); 
+            e.stopPropagation();
             newsSidebar.classList.add('active');
             if (newsSidebarOverlay) newsSidebarOverlay.classList.add('active');
         });
@@ -676,7 +691,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (newsSidebar.classList.contains('active')) {
                 const isClickInsideSidebar = newsSidebar.contains(e.target);
                 const isClickOnOpenBtn = btnOpenNewsSidebar.contains(e.target);
-                
+
                 if (!isClickInsideSidebar && !isClickOnOpenBtn) {
                     window.closeNewsSidebar();
                 }
@@ -690,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = document.createElement('div');
         card.className = 'compact-news-card dynamic-card';
         card.setAttribute('data-id', data.id);
-        
+
         const d = new Date(data.date);
         const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
         const day = d.getUTCDate();
@@ -720,13 +735,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Logic for Admin Buttons
         const btnDelete = card.querySelector('.btn-delete-compact');
-        btnDelete.addEventListener('click', (e) => {
+        btnDelete.addEventListener('click', async (e) => {
             e.stopPropagation();
             if (confirm('¿Estás seguro de que deseas eliminar esta noticia?')) {
-                let savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
+                let savedNews = await getGlobalNews();
                 savedNews = savedNews.filter(n => n.id !== data.id);
-                localStorage.setItem('portal_news', JSON.stringify(savedNews));
-                card.remove();
+                const success = await saveNewsToServer(savedNews);
+                if (success) {
+                    card.remove();
+                    checkNewNews();
+                }
             }
         });
 
@@ -739,17 +757,17 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('newsContent').value = data.content;
             document.getElementById('newsDate').value = data.date;
             document.getElementById('newsIcon').value = data.icon;
-            
+
             // Load previews for edit
             attachedMedia = data.mediaList || [];
             attachedLinks = data.links || [];
-            
+
             mediaPreviewContainer.innerHTML = '';
             attachedMedia.forEach(renderMediaPreview);
-            
+
             linksPreviewContainer.innerHTML = '';
             attachedLinks.forEach(renderLinkPreview);
-            
+
             createNewsModal.classList.add('active');
         });
 
@@ -757,7 +775,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('modalTitle').innerText = data.title;
             document.getElementById('modalDate').innerText = formattedDate;
             document.getElementById('modalBodyText').innerHTML = data.content;
-            
+
             const mediaContainer = document.getElementById('modalMediaContainer');
             mediaContainer.innerHTML = '';
             mediaContainer.style.display = 'none';
@@ -785,12 +803,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const linksContainer = document.getElementById('modalLinksContainer');
             linksContainer.innerHTML = '';
             if (data.links && data.links.length > 0) {
-                data.links.forEach(url => {
+                data.links.forEach(linkItem => {
+                    const url = typeof linkItem === 'string' ? linkItem : linkItem.url;
+                    const text = typeof linkItem === 'string' ? linkItem : linkItem.text;
+
                     const a = document.createElement('a');
                     a.href = url;
                     a.target = '_blank';
                     a.className = 'app-link';
-                    a.innerHTML = `<i class="fas fa-external-link-alt"></i> ${url}`;
+                    // Use display text if available, otherwise truncate the URL to avoid overflow
+                    const label = text || (url.length > 40 ? url.substring(0, 37) + '...' : url);
+                    a.innerHTML = `<i class="fas fa-external-link-alt"></i> ${label}`;
                     linksContainer.appendChild(a);
                 });
             }
@@ -804,29 +827,75 @@ document.addEventListener('DOMContentLoaded', () => {
         sidebarContent.prepend(card);
     };
 
-    const loadSavedNews = () => {
-        let savedNews = JSON.parse(localStorage.getItem('portal_news') || '[]');
-        savedNews.forEach(item => createNewsCard(item));
-        checkNewNews(); // Initial check
+    // --- SERVER STORAGE LOGIC ---
+    const SERVER_URL = 'api/guardarNoticia.aspx';
+    const DATA_URL = 'data/noticias.json';
+
+    const saveNewsToServer = async (allNews) => {
+        try {
+            const response = await fetch(SERVER_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(allNews)
+            });
+            const result = await response.json();
+            if (!result.success) throw new Error(result.message);
+            return true;
+        } catch (error) {
+            console.error('Error saving to server:', error);
+            alert('Error al guardar en el servidor: ' + error.message);
+            return false;
+        }
     };
 
+    const loadSavedNews = async () => {
+        try {
+            const response = await fetch(DATA_URL + '?t=' + new Date().getTime()); // Avoid cache
+            if (!response.ok) throw new Error('Could not load data');
+            const savedNews = await response.json();
+
+            // Clear current news from display
+            const sidebarContent = document.getElementById('newsSidebarContent');
+            if (sidebarContent) sidebarContent.innerHTML = '';
+
+            savedNews.forEach(item => createNewsCard(item));
+
+            // Pass server IDs to checkNewNews so it can clean stale localStorage entries
+            const serverIds = savedNews.map(n => n.id);
+            checkNewNews(serverIds);
+        } catch (error) {
+            console.error('Error loading news from server:', error);
+        }
+    };
+
+    const getGlobalNews = async () => {
+        try {
+            // Added cache-busting timestamp to prevent working with stale data during save/delete
+            const response = await fetch(DATA_URL + '?t=' + new Date().getTime());
+            return await response.json();
+        } catch {
+            return [];
+        }
+    };
+    // ----------------------------
+
     loadSavedNews();
-    
+
     // Bind existing static cards inside the sidebar to the modal
     const staticNewsCards = document.querySelectorAll('.compact-news-card');
     staticNewsCards.forEach(card => {
         // Skip dynamically created ones to avoid double listeners
         if (card.classList.contains('dynamic-card')) return;
-        
+
         card.addEventListener('click', () => {
             const title = card.getAttribute('data-title');
             const date = card.getAttribute('data-date');
             const content = card.getAttribute('data-content');
-            
+
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('modalDate').innerText = date;
             document.getElementById('modalBodyText').innerHTML = content;
-            
+
             const mediaContainer = document.getElementById('modalMediaContainer');
             mediaContainer.innerHTML = '';
             mediaContainer.classList.remove('active');
@@ -834,7 +903,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('newsModal').classList.add('active');
             document.body.style.overflow = 'hidden';
             if (window.closeNewsSidebar) window.closeNewsSidebar();
-            
+
             const staticId = card.getAttribute('data-id');
             if (staticId) markNewsAsSeen(staticId); // Mark static as seen
         });
@@ -877,7 +946,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (splashScreen) {
             splashScreen.style.display = 'flex';
             if (splashScreen.startParticles) splashScreen.startParticles();
-            
+
             // Slight delay to ensure display:flex is handled before removing class for animation
             setTimeout(() => {
                 splashScreen.classList.remove('splash-hidden');
@@ -888,9 +957,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Events to track user activity
     const activityEvents = ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll'];
-    
+
+    // Throttled activity events for performance
+    let activityTimeout;
+    const handleActivity = () => {
+        if (activityTimeout) return;
+        activityTimeout = setTimeout(() => {
+            resetInactivityTimer();
+            activityTimeout = null;
+        }, 2000); // Only check activity every 2 seconds to save processing power
+    };
+
     activityEvents.forEach(event => {
-        document.addEventListener(event, resetInactivityTimer, true);
+        document.addEventListener(event, handleActivity, { passive: true });
     });
 
     // 8. Footer Modals Logic
@@ -908,7 +987,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p style="margin-bottom: 10px;">Este documento contiene la información relacionada con el manejo, protección y tratamiento de datos personales dentro de la organización.</p>
                 <p>Para consultar el documento completo, utiliza el botón disponible a continuación.</p>
             `;
-            
+
             const mediaContainer = document.getElementById('modalMediaContainer');
             mediaContainer.innerHTML = '';
             mediaContainer.style.display = 'none';
@@ -919,7 +998,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <i class="fas fa-file-pdf" style="margin-right:8px;"></i> Consultar Política de Datos
                 </a>
             `;
-            
+
             newsModal.classList.add('active');
             document.body.style.overflow = 'hidden';
             if (window.closeNewsSidebar) window.closeNewsSidebar();
@@ -942,14 +1021,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 </ul>
                 <p style="margin-top: 15px;">Si encuentras algún inconveniente o necesitas apoyo, puedes comunicarte con el área de soporte a través de la sección de contacto.</p>
             `;
-            
+
             const mediaContainer = document.getElementById('modalMediaContainer');
             mediaContainer.innerHTML = '';
             mediaContainer.style.display = 'none';
 
             const linksContainer = document.getElementById('modalLinksContainer');
             linksContainer.innerHTML = '';
-            
+
             newsModal.classList.add('active');
             document.body.style.overflow = 'hidden';
             if (window.closeNewsSidebar) window.closeNewsSidebar();
@@ -974,14 +1053,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p style="margin-bottom: 10px; color: var(--text-main);">El área de soporte TI se encuentra siempre atenta a los casos enviados y al servicio de los usuarios de la empresa.</p>
                 <p style="color: var(--text-main);">Si presentas algún inconveniente técnico o necesitas asistencia, no dudes en comunicarte con nosotros.</p>
             `;
-            
+
             const mediaContainer = document.getElementById('modalMediaContainer');
             mediaContainer.innerHTML = ''; // Limpiamos para evitar manchas visuales
             mediaContainer.style.display = 'none';
 
             const linksContainer = document.getElementById('modalLinksContainer');
             linksContainer.innerHTML = '';
-            
+
             newsModal.classList.add('active');
             document.body.style.overflow = 'hidden';
             if (window.closeNewsSidebar) window.closeNewsSidebar();
